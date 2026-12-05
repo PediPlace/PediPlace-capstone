@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Repeat, Send } from 'lucide-react';
-import { SITE_MENU, SITE_TEXT } from '../data/siteContent';
+import { SITE_MENU, SITE_TEXT, SPANISH_ENABLED } from '../data/siteContent';
 import type { SiteMenuItem } from '../data/siteContent';
 import InquiryForm from './InquiryForm';
 import { isMedicalQuestion } from '../utils/medicalQuestion';
@@ -96,23 +96,26 @@ export default function SiteBot() {
             <img src="/pediplace-logo.png" alt="PediPlace" className="h-10 w-auto" />
             <span className="hidden sm:inline text-sm font-semibold text-gray-500 truncate">{SITE_TEXT.subtitle[lang]}</span>
           </div>
-          <div className="flex items-center bg-gray-100 rounded-xl p-0.5 border border-gray-200 flex-shrink-0">
-            {LANGS.map(({ id, short, label }) => (
-              <button
-                key={id}
-                type="button"
-                lang={id}
-                aria-label={label}
-                aria-pressed={lang === id}
-                onClick={() => setLang(id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                  lang === id ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {short}
-              </button>
-            ))}
-          </div>
+          {/* Hidden until Angelica approves the Spanish text (SPANISH_ENABLED) */}
+          {SPANISH_ENABLED && (
+            <div className="flex items-center bg-gray-100 rounded-xl p-0.5 border border-gray-200 flex-shrink-0">
+              {LANGS.map(({ id, short, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  lang={id}
+                  aria-label={label}
+                  aria-pressed={lang === id}
+                  onClick={() => setLang(id)}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                    lang === id ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  {short}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </header>
 
