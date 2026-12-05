@@ -2,8 +2,8 @@ import type { Lang } from '../utils/translations';
 
 /*
  * All text shown by the public site bot (src/components/SiteBot.tsx).
- * Remaining placeholders deliberately contain no facts (hours, prices, eligibility,
- * addresses, phone numbers). Only approved text may replace them.
+ * Facts here (address, phone, hours, dates) come from PediPlace staff. Never add
+ * hours, prices, eligibility, addresses or phone numbers that they did not provide.
  */
 
 export type SiteMenuId = 'learn' | 'donate' | 'volunteer' | 'contact';
@@ -22,8 +22,8 @@ export const SITE_MENU: SiteMenuItem[] = [
       es: 'Conozca PediPlace', // TODO: Angelica to review Spanish
     },
     body: {
-      en: 'PediPlace is the only organization of its type, size and scope in North Texas not affiliated with a hospital system.\n\nIt provides a medical home for children, tending to be from low-income families, who otherwise would go without care or use the emergency room unnecessarily.\n\nIt has served all of North Texas for over 32 years. It is one of the very few North Texas clinics that accepts Foster Care Medicaid.',
-      es: 'PediPlace es la única organización de su tipo, tamaño y alcance en el norte de Texas que no está afiliada a un sistema hospitalario.\n\nOfrece un hogar médico para niños, por lo general de familias de bajos ingresos, que de otro modo no recibirían atención o usarían la sala de emergencias innecesariamente.\n\nHa servido a todo el norte de Texas por más de 32 años. Es una de las muy pocas clínicas del norte de Texas que aceptan Medicaid para niños en cuidado de crianza (Foster Care Medicaid).', // TODO: Angelica to review Spanish
+      en: 'PediPlace is the only organization of its type, size and scope in North Texas not affiliated with a hospital system.\n\nIt provides a medical home for children, tending to be from low-income families, who otherwise would go without care or use the emergency room unnecessarily.\n\nIt has served all of North Texas for over 32 years. It is one of the very few North Texas clinics that accepts Foster Care Medicaid.\n\nVisit PediPlace.org: www.pediplace.org',
+      es: 'PediPlace es la única organización de su tipo, tamaño y alcance en el norte de Texas que no está afiliada a un sistema hospitalario.\n\nOfrece un hogar médico para niños, por lo general de familias de bajos ingresos, que de otro modo no recibirían atención o usarían la sala de emergencias innecesariamente.\n\nHa servido a todo el norte de Texas por más de 32 años. Es una de las muy pocas clínicas del norte de Texas que aceptan Medicaid para niños en cuidado de crianza (Foster Care Medicaid).\n\nVisite PediPlace.org: www.pediplace.org', // TODO: Angelica to review Spanish
     },
   },
   {
@@ -33,8 +33,9 @@ export const SITE_MENU: SiteMenuItem[] = [
       es: 'Donar', // TODO: Angelica to review Spanish
     },
     body: {
-      en: '[Placeholder] Information about how to donate will appear here.', // TODO: replace with Kate's approved text
-      es: '[Texto provisional] Aquí aparecerá información sobre cómo donar.', // TODO: replace with Kate's approved text; Angelica to review Spanish
+      // TODO: Kate to provide the direct donation page link
+      en: 'To donate to PediPlace, please visit www.pediplace.org.',
+      es: 'Para donar a PediPlace, visite www.pediplace.org.', // TODO: Angelica to review Spanish
     },
   },
   {
@@ -55,9 +56,8 @@ export const SITE_MENU: SiteMenuItem[] = [
       es: 'Contacto / Haga una pregunta', // TODO: Angelica to review Spanish
     },
     body: {
-      // TODO: add phone number
-      en: 'You can contact PediPlace at shari.markey@pediplace.org. Visits are by appointment; please request one through that email.',
-      es: 'Puede comunicarse con PediPlace en shari.markey@pediplace.org. Las visitas son con cita previa; por favor, solicítela por ese correo electrónico.', // TODO: Angelica to review Spanish
+      en: 'You can contact PediPlace at shari.markey@pediplace.org. Visits are by appointment; please request one through that email.\n\n📍 Contact PediPlace\n502 S. Old Orchard Lane, #126, Lewisville, TX 75067\n972-436-7962\nMedical volunteers: Cassandra\nMon–Fri 8am–5pm (Tue until 8pm)',
+      es: 'Puede comunicarse con PediPlace en shari.markey@pediplace.org. Las visitas son con cita previa; por favor, solicítela por ese correo electrónico.\n\n📍 Contacto de PediPlace\n502 S. Old Orchard Lane, #126, Lewisville, TX 75067\n972-436-7962\nVoluntarios médicos: Cassandra\nLun–Vie 8am–5pm (Mar hasta 8pm)', // TODO: Angelica to review Spanish
     },
   },
 ];
@@ -70,6 +70,18 @@ export const SITE_TEXT = {
   subtitle: {
     en: 'How can we help you today?', // TODO: replace with Kate's approved text
     es: '¿Cómo podemos ayudarle hoy?', // TODO: Angelica to review Spanish
+  },
+  chatSubtitle: {
+    en: 'PediPlace Assistant', // TODO: replace with Kate's approved text
+    es: 'Asistente de PediPlace', // TODO: Angelica to review Spanish
+  },
+  online: {
+    en: 'Online', // TODO: replace with Kate's approved text
+    es: 'En línea', // TODO: Angelica to review Spanish
+  },
+  startOver: {
+    en: 'Start over', // TODO: replace with Kate's approved text
+    es: 'Empezar de nuevo', // TODO: Angelica to review Spanish
   },
   welcome: {
     en: 'Welcome to PediPlace! Choose an option below or type a question.', // TODO: replace with Kate's approved text

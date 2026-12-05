@@ -40,7 +40,7 @@ const INTERESTS: { id: InquiryInterest; label: Record<Lang, string> }[] = [
 
 const LABEL_CLASS = 'block text-xs font-semibold text-gray-600 mb-1';
 const INPUT_CLASS =
-  'w-full text-sm bg-white border border-gray-200 text-gray-900 px-3 py-2 rounded-xl focus:outline-none focus:border-pedi-400 focus:ring-2 focus:ring-pedi-100';
+  'w-full text-sm bg-white border border-gray-200 text-gray-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100';
 
 export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormProps) {
   const [values, setValues] = useState<Inquiry>(EMPTY_INQUIRY);
@@ -103,7 +103,7 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
       className="bg-gray-50 border border-gray-100 rounded-2xl p-4 space-y-3"
     >
       <h2 id="inquiry-title" className="text-sm font-bold text-gray-900">{SITE_TEXT.formTitle[lang]}</h2>
-      <div className="text-xs text-pedi-800 bg-pedi-50 border border-pedi-200 rounded-xl px-3 py-2 space-y-1">
+      <div className="text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 space-y-1">
         <p className="font-semibold">{SITE_TEXT.mustBeNew[lang]}</p>
         <p>{SITE_TEXT.privacyNote[lang]}</p>
       </div>
@@ -140,7 +140,7 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
                 value={id}
                 checked={values.interest === id}
                 onChange={() => setField('interest', id)}
-                className="accent-pedi-700"
+                className="accent-blue-600"
               />
               {label[lang]}
             </label>
@@ -171,7 +171,7 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 text-sm font-semibold bg-pedi-700 hover:bg-pedi-800 disabled:opacity-40 text-white px-4 py-2.5 rounded-xl transition-colors"
+          className="flex-1 text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white px-4 py-2.5 rounded-xl transition-colors"
         >
           {submitting ? SITE_TEXT.formSubmitting[lang] : SITE_TEXT.formSubmit[lang]}
         </button>
