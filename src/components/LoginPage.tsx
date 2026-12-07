@@ -63,7 +63,7 @@ export default function LoginPage({ onLogin, darkMode, onToggleDark, onBack }: L
           onClick={onBack}
           className="absolute top-5 left-5 flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-slate-400 hover:text-pedi-600 dark:hover:text-pedi-400 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 px-3 py-2 rounded-xl shadow-sm transition-all"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Donor Discovery
+          <ArrowLeft className="w-3.5 h-3.5" /> PediPlace assistant
         </button>
       )}
 

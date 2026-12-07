@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Inbox, Lock, Mail, Phone, Building2, RefreshCw, StickyNote, Send } from 'lucide-react';
+import { Inbox, Lock, Mail, Phone, Building2, RefreshCw, StickyNote, Send, PenLine } from 'lucide-react';
 import { AuthUser } from './LoginPage';
-import { SITE_TEXT } from '../data/siteContent';
-import type { InquiryInterestType } from '../lib/inquiries';
 import {
   INQUIRY_STATUSES,
+  INTEREST_LABELS,
   INQUIRY_STATUS_LABELS,
   NOTE_MAX_LENGTH,
   addNote,
@@ -15,15 +14,6 @@ import {
   type InquiryStatus,
   type StaffInquiry,
 } from '../lib/staffInquiries';
-
-/* Same wording the visitor picked from on the form */
-const INTEREST_LABELS: Record<InquiryInterestType, string> = {
-  volunteering: SITE_TEXT.formInterestVolunteering.en,
-  in_kind: SITE_TEXT.formInterestInKind.en,
-  play_for_a_purpose: SITE_TEXT.formInterestPlayForAPurpose.en,
-  clinical: SITE_TEXT.formInterestClinical.en,
-  other: SITE_TEXT.formInterestOther.en,
-};
 
 const STATUS_STYLES: Record<InquiryStatus, string> = {
   new: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/20',
@@ -48,9 +38,10 @@ function StatusBadge({ status }: { status: InquiryStatus }) {
 
 interface ExternalInquiriesPageProps {
   user: AuthUser;
+  onDraftEmail: (inquiry: StaffInquiry) => void;
 }
 
-export default function ExternalInquiriesPage({ user }: ExternalInquiriesPageProps) {
+export default function ExternalInquiriesPage({ user, onDraftEmail }: ExternalInquiriesPageProps) {
   const [inquiries, setInquiries] = useState<StaffInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -199,7 +190,7 @@ export default function ExternalInquiriesPage({ user }: ExternalInquiriesPagePro
           {/* Detail */}
           <div className="flex-1 overflow-y-auto">
             {selected ? (
-              <InquiryDetail key={selected.id} inquiry={selected} onUpdated={handleUpdated} />
+              <InquiryDetail key={selected.id} inquiry={selected} onUpdated={handleUpdated} onDraftEmail={onDraftEmail} />
             ) : (
               <div className="h-full flex items-center justify-center p-6">
                 <p className="text-sm text-gray-500 dark:text-slate-400">Choose an inquiry to see the details.</p>
@@ -212,7 +203,15 @@ export default function ExternalInquiriesPage({ user }: ExternalInquiriesPagePro
   );
 }
 
-function InquiryDetail({ inquiry, onUpdated }: { inquiry: StaffInquiry; onUpdated: (i: StaffInquiry) => void }) {
+function InquiryDetail({
+  inquiry,
+  onUpdated,
+  onDraftEmail,
+}: {
+  inquiry: StaffInquiry;
+  onUpdated: (i: StaffInquiry) => void;
+  onDraftEmail: (i: StaffInquiry) => void;
+}) {
   const [statusSaving, setStatusSaving] = useState(false);
   const [statusError, setStatusError] = useState(false);
   const [notes, setNotes] = useState<InquiryNote[]>([]);
@@ -290,6 +289,14 @@ function InquiryDetail({ inquiry, onUpdated }: { inquiry: StaffInquiry; onUpdate
               ))}
             </select>
             {statusError && <p className="text-xs text-red-600 dark:text-red-400 mt-1">Couldn't save. Try again.</p>}
+            <button
+              type="button"
+              onClick={() => onDraftEmail(inquiry)}
+              className="mt-2 w-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-pedi-700 dark:text-pedi-300 border border-pedi-200 dark:border-pedi-500/30 px-3 py-1.5 rounded-xl hover:bg-pedi-50 dark:hover:bg-pedi-500/10"
+            >
+              <PenLine className="w-3.5 h-3.5" />
+              Draft email
+            </button>
           </div>
         </div>
 
