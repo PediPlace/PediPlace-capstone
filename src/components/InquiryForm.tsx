@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { SITE_TEXT } from '../data/siteContent';
-import { submitInquiry, trimInquiry, validateInquiry } from '../lib/inquiries';
-import type { Inquiry, InquiryError, InquiryErrors, InquiryInterest } from '../lib/inquiries';
+import { INQUIRY_MAX_LENGTH, submitInquiry, trimInquiry, validateInquiry } from '../lib/inquiries';
+import type { Inquiry, InquiryError, InquiryErrors, InquiryInterestType } from '../lib/inquiries';
 import type { Lang } from '../utils/translations';
 
 interface InquiryFormProps {
@@ -11,7 +11,15 @@ interface InquiryFormProps {
   onCancel: () => void;
 }
 
-const EMPTY_INQUIRY: Inquiry = { name: '', email: '', phone: '', organization: '', interest: '', message: '' };
+const EMPTY_INQUIRY: Inquiry = {
+  name: '',
+  email: '',
+  phone: '',
+  organization: '',
+  interestType: '',
+  description: '',
+  additional: '',
+};
 
 const ERROR_TEXT: Record<InquiryError, Record<Lang, string>> = {
   required: SITE_TEXT.errorRequired,
@@ -29,18 +37,26 @@ const TEXT_FIELDS: {
 }[] = [
   { name: 'name', label: SITE_TEXT.formName, type: 'text', autoComplete: 'name', required: true },
   { name: 'email', label: SITE_TEXT.formEmail, type: 'email', autoComplete: 'email', required: true },
-  { name: 'phone', label: SITE_TEXT.formPhone, type: 'tel', autoComplete: 'tel', required: false },
+  { name: 'phone', label: SITE_TEXT.formPhone, type: 'tel', autoComplete: 'tel', required: true },
   { name: 'organization', label: SITE_TEXT.formOrganization, type: 'text', autoComplete: 'organization', required: false },
 ];
 
-const INTERESTS: { id: InquiryInterest; label: Record<Lang, string> }[] = [
-  { id: 'volunteer', label: SITE_TEXT.formInterestVolunteer },
+const INTEREST_TYPES: { id: InquiryInterestType; label: Record<Lang, string> }[] = [
+  { id: 'volunteering', label: SITE_TEXT.formInterestVolunteering },
   { id: 'in_kind', label: SITE_TEXT.formInterestInKind },
+  { id: 'play_for_a_purpose', label: SITE_TEXT.formInterestPlayForAPurpose },
+  { id: 'clinical', label: SITE_TEXT.formInterestClinical },
+  { id: 'other', label: SITE_TEXT.formInterestOther },
+];
+
+const TEXT_AREAS: { name: 'description' | 'additional'; label: Record<Lang, string>; required: boolean }[] = [
+  { name: 'description', label: SITE_TEXT.formDescription, required: true },
+  { name: 'additional', label: SITE_TEXT.formAdditional, required: false },
 ];
 
 const LABEL_CLASS = 'block text-xs font-semibold text-gray-600 mb-1';
 const INPUT_CLASS =
-  'w-full text-sm bg-white border border-gray-200 text-gray-900 px-3 py-2 rounded-xl focus:outline-none focus:border-pedi-400 focus:ring-2 focus:ring-pedi-100';
+  'w-full text-sm bg-white border border-gray-200 text-gray-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100';
 
 export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormProps) {
   const [values, setValues] = useState<Inquiry>(EMPTY_INQUIRY);
@@ -103,8 +119,9 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
       className="bg-gray-50 border border-gray-100 rounded-2xl p-4 space-y-3"
     >
       <h2 id="inquiry-title" className="text-sm font-bold text-gray-900">{SITE_TEXT.formTitle[lang]}</h2>
-      <div className="text-xs text-pedi-800 bg-pedi-50 border border-pedi-200 rounded-xl px-3 py-2 space-y-1">
-        <p className="font-semibold">{SITE_TEXT.mustBeNew[lang]}</p>
+      {/* Approved notice, shown before submission (docs/approved-content.md §2.3) */}
+      <div className="text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 space-y-1">
+        <p className="font-semibold">{SITE_TEXT.formNotice[lang]}</p>
         <p>{SITE_TEXT.privacyNote[lang]}</p>
       </div>
       <p className="text-xs text-gray-500">{SITE_TEXT.formRequiredNote[lang]}</p>
@@ -112,13 +129,54 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
       {TEXT_FIELDS.map((field) => (
         <div key={field.name}>
           <label htmlFor={`inquiry-${field.name}`} className={LABEL_CLASS}>
-            {field.label[lang]}{field.required && ' *'}
+            {field.label[lang]}{field.required ? ' *' : ` ${SITE_TEXT.formOptional[lang]}`}
           </label>
           <input
             id={`inquiry-${field.name}`}
             name={field.name}
             type={field.type}
             autoComplete={field.autoComplete}
+            required={field.required}
+            maxLength={INQUIRY_MAX_LENGTH[field.name]}
+            value={values[field.name]}
+            onChange={(e) => setField(field.name, e.target.value)}
+            className={INPUT_CLASS}
+            {...fieldProps(field.name)}
+          />
+          {renderError(field.name)}
+        </div>
+      ))}
+
+      <fieldset {...fieldProps('interestType')}>
+        <legend className={LABEL_CLASS}>{SITE_TEXT.formInterestType[lang]} *</legend>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+          {INTEREST_TYPES.map(({ id, label }) => (
+            <label key={id} className="flex items-center gap-2 text-sm text-gray-800">
+              <input
+                type="radio"
+                name="interestType"
+                value={id}
+                checked={values.interestType === id}
+                onChange={() => setField('interestType', id)}
+                className="accent-blue-600"
+              />
+              {label[lang]}
+            </label>
+          ))}
+        </div>
+        {renderError('interestType')}
+      </fieldset>
+
+      {TEXT_AREAS.map((field) => (
+        <div key={field.name}>
+          <label htmlFor={`inquiry-${field.name}`} className={LABEL_CLASS}>
+            {field.label[lang]}{field.required ? ' *' : ` ${SITE_TEXT.formOptional[lang]}`}
+          </label>
+          <textarea
+            id={`inquiry-${field.name}`}
+            name={field.name}
+            rows={3}
+            maxLength={INQUIRY_MAX_LENGTH[field.name]}
             required={field.required}
             value={values[field.name]}
             onChange={(e) => setField(field.name, e.target.value)}
@@ -129,49 +187,13 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
         </div>
       ))}
 
-      <fieldset {...fieldProps('interest')}>
-        <legend className={LABEL_CLASS}>{SITE_TEXT.formInterest[lang]} *</legend>
-        <div className="flex flex-wrap gap-4">
-          {INTERESTS.map(({ id, label }) => (
-            <label key={id} className="flex items-center gap-2 text-sm text-gray-800">
-              <input
-                type="radio"
-                name="interest"
-                value={id}
-                checked={values.interest === id}
-                onChange={() => setField('interest', id)}
-                className="accent-pedi-700"
-              />
-              {label[lang]}
-            </label>
-          ))}
-        </div>
-        {renderError('interest')}
-      </fieldset>
-
-      <div>
-        <label htmlFor="inquiry-message" className={LABEL_CLASS}>{SITE_TEXT.formMessage[lang]} *</label>
-        <textarea
-          id="inquiry-message"
-          name="message"
-          rows={3}
-          maxLength={500}
-          required
-          value={values.message}
-          onChange={(e) => setField('message', e.target.value)}
-          className={INPUT_CLASS}
-          {...fieldProps('message')}
-        />
-        {renderError('message')}
-      </div>
-
       {failed && <p role="alert" className="text-xs text-red-600">{SITE_TEXT.formFailed[lang]}</p>}
 
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={submitting}
-          className="flex-1 text-sm font-semibold bg-pedi-700 hover:bg-pedi-800 disabled:opacity-40 text-white px-4 py-2.5 rounded-xl transition-colors"
+          className="flex-1 text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white px-4 py-2.5 rounded-xl transition-colors"
         >
           {submitting ? SITE_TEXT.formSubmitting[lang] : SITE_TEXT.formSubmit[lang]}
         </button>
