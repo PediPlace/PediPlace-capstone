@@ -2,12 +2,6 @@
   command = "npm run build"
   publish = "dist"
 
-[[redirects]]
-  from = "/api/propublica/*"
-  to = "https://projects.propublica.org/nonprofits/api/v2/:splat"
-  status = 200
-  force = true
-
 # Public site bot is the home page (/). The older /site-bot link still works.
 [[redirects]]
   from = "/site-bot"

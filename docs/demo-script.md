@@ -53,14 +53,15 @@ Open `/staff` and sign in.
    *Say:* "Nothing is ever sent automatically. After approval it's locked, and staff send it
    from their own email." Click **Open in my email app** to show it, then close the email
    without sending.
-4. **Donors & Funders**: the 25-funder list, read-only, marked "not reviewed yet" until Shari
-   has checked it. No prospecting pipeline, as PediPlace asked.
 
 ## Part 3: wrap-up (1 minute)
 
 - Security: staff sign-in with individual accounts; database rules decide who sees what; no
   passwords or keys in the website code; no patient information anywhere.
-- Waiting on PediPlace: Shari's review of the funder list, Shari and Angelica's edits to the
+- Optional, one sentence: "The previous team also built a lookup of public IRS 990 data on
+  foundations. Since Shari writes PediPlace's grants herself, we've left it out, but it can come
+  back if it would ever help her research."
+- Waiting on PediPlace: Shari and Angelica's edits to the
   three sample emails, Angelica's Spanish review, Kate confirming address and hours.
 
 ## If something goes wrong

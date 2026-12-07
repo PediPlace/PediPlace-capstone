@@ -43,9 +43,10 @@ Update this file at the end of every change. Last updated: 2026-12-06.
        never sends: staff open the approved email in their own email app. "Draft email" button
        on each inquiry. Needs `0003_outreach_drafts.sql` run in Supabase.
 8. [x] Staff app follows Kate's sidebar: Dashboard (inquiry counts, new inquiries, drafts
-       awaiting approval), External Inquiries, Donors & Funders (read-only 25-funder list with a
-       "not reviewed yet" banner), Outreach / Draft Email. Removed Recent Bot Leads and Partner
-       sponsors. The previous project's donor panels (97 donors, $542K, top donors) are back on
+       awaiting approval), External Inquiries, Outreach / Draft Email, Settings. Removed Recent
+       Bot Leads and Partner sponsors. Shari asked us to delete the 25-funder list, so Donors &
+       Funders and the old PediBot (Pediplace Interest Checker, IRS funder search) are removed
+       too. The previous project's donor panels (97 donors, $542K, top donors) are back on
        the Dashboard below the inquiry overview, labelled "not yet confirmed by PediPlace"
        (Ranjani's choice for the demo; `DonorOverview.tsx`). Analytics
        left out for now: it repeated the Dashboard and External Inquiries counts. Add it back
@@ -58,6 +59,18 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   production deploy. Put several steps in one PR as separate commits, test its
   Deploy Preview, then merge it once.
 - Next batch: step 7 onward, on `feature/outreach-drafts`.
+
+## Forgot password (sign-in page)
+- "Forgot password?" emails a one-time reset link (sent by Supabase) back to `/staff`, which
+  asks for a new password. Code: `src/lib/auth.ts`, `SetNewPasswordPage.tsx`, `main.tsx`.
+- Needs in Supabase -> Authentication -> URL Configuration: Site URL
+  `https://pediplace-sjvg.netlify.app/staff`; Redirect URLs
+  `https://pediplace-sjvg.netlify.app/staff`, `https://*--pediplace-sjvg.netlify.app/staff`,
+  `http://localhost:4173/staff`.
+- Supabase's built-in email only reaches members of the Supabase team and sends a few emails an
+  hour. Before Shari and Angelica can use it, set up custom SMTP (Authentication -> Emails ->
+  SMTP Settings) with a PediPlace-owned mailbox. Optionally edit the "Reset Password" email
+  template to mention PediPlace.
 
 ## Waiting on people
 - **Ranjani:** run `supabase/migrations/0002_note_author_name.sql` in Supabase before merging the
@@ -72,13 +85,15 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   ask the former teammate to regenerate the old key (it is still in the git history).
 - **Shari and Angelica (via Kate):** review the three proposed sample emails in
   `src/data/emailSamples.ts` (donation inquiry reply, thank-you, follow-up) and send edits.
+- **Ranjani / PediPlace IT:** a PediPlace email account for sending staff password-reset emails
+  (custom SMTP in Supabase); see "Forgot password" above.
 - **Kate:** the Dashboard shows the previous team's donor data (97 donors, $542K, names and
   amounts). Is it current, and does PediPlace want staff to see it? If yes, move it into a
   staff-only Supabase table; if no, remove `DonorOverview.tsx`.
 - **Kate:** we left out the Analytics page for now (it repeated the Dashboard); tell us if
   PediPlace wants it (inquiries by type, per week).
 - **Kate:** confirm the address and hours (her document says both "confirmed" and "marked for
-  confirmation"); send the reviewed 25-funder list.
+  confirmation").
 - **Angelica:** review the Spanish text, then set `SPANISH_ENABLED = true`.
 - **Before launch:** change the form alert email in `src/config/recipients.ts` to Angelica's.
 
@@ -87,9 +102,7 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   until the former teammate regenerates it.
 - AI drafts can invent facts (a test draft claimed "over 30,000 visits"). Step 7 gives the AI only
   approved facts and placeholders; staff must check every draft before sending.
-- The old PediBot ("Pediplace Interest Checker", staff-only now) still keeps its leads and
-  pipeline in each staff member's browser, not in Supabase.
 - Sponsor data (`src/data/sponsor*`) is still inside the staff app's website files (not loaded
   on the public page, but downloadable by someone who knows the file name): Settings exports
-  it. The 25-funder list does too (old PediBot and Donors & Funders). Both move into Supabase
-  once Shari has reviewed them.
+  it, and so do the Dashboard's donor panels. Move it into a staff-only Supabase table, or
+  delete it, once Kate answers the donor-data question above.

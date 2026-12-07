@@ -21,7 +21,7 @@ Azure OpenAI for the assistants, called only from Netlify Functions. EmailJS for
 5. **The site bot answers only from approved content** (`content.approved = true`). If the answer
    is not there, it says so and offers to connect the visitor with staff. It never guesses
    hours, eligibility, prices or addresses.
-6. Match existing code style. Do not rewrite `DonorDiscovery.tsx` wholesale; extract pieces gradually.
+6. Match existing code style. (The old PediBot, `DonorDiscovery.tsx`, was removed in Dec 2026.)
 
 ## Sponsor decisions (Kate, Dec 2026): these override the plan below where they conflict
 Full text: `docs/approved-content.md`. If that file and the code disagree, that file wins.
@@ -32,11 +32,14 @@ Full text: `docs/approved-content.md`. If that file and the code disagree, that 
 - The volunteer / in-kind form saves to an **inquiries** table (fields and timestamp). This replaces
   "leads" in the plan below. Email alert goes to Angelica only; only Shari Markey and Angelica can
   see inquiries. Statuses: New, In Progress, Follow-Up Needed, Completed, plus internal notes.
-- Staff app: dashboard after login, then sidebar: External Inquiries, Donors & Funders,
-  Outreach / Draft Email. Kate also listed Analytics; Ranjani left it out for now (Dec 2026)
+- Staff app: dashboard after login, then sidebar: External Inquiries, Outreach / Draft Email.
+  Kate also listed Analytics; Ranjani left it out for now (Dec 2026)
   because it repeated the Dashboard and External Inquiries counts. Add it back only if asked.
 - **No donor pipeline** (no Cold -> Contacted -> Responded -> Awarded stages, no prospecting).
-  Donors & Funders shows only the 25-funder list once Shari has reviewed it.
+- **No funder list (Shari, Dec 2026):** the previous team's 25-funder list didn't come from her;
+  many don't fit or already fund PediPlace through her grants. "We do not need them at all."
+  So the Donors & Funders page, the funder list and the old PediBot / IRS funder search were
+  removed. Don't add funder prospecting back unless PediPlace asks.
 - Draft emails start from the three samples (donation inquiry reply, thank-you, follow-up),
   stay editable, and are never sent without explicit staff approval.
 - AI system prompts: use the External and Internal Assistant prompts in section 2.5 of
@@ -47,22 +50,22 @@ Full text: `docs/approved-content.md`. If that file and the code disagree, that 
 - One small PR per step. Check the Netlify Deploy Preview before merging to `main`
   (Netlify builds the live site from `main`).
 - Update `STATUS.md` at the end of every change.
-- `npm run typecheck` has 21 errors that existed before this work (was 25; old staff pages
-  removed in step 8). Compare against that baseline; do not add new ones.
+- `npm run typecheck` has 4 errors that existed before this work, all in the unused
+  `SystemInterface.tsx` / `SystemsList.tsx` (was 25 before old pages were removed). Compare
+  against that baseline; do not add new ones.
 
 ## Current state (as of Nov 2026), known problems to fix
 - Login is client-side with hardcoded passwords and an email allowlist in
   `src/components/LoginPage.tsx`. Replace with Supabase Auth.
 - Azure OpenAI key has a hardcoded fallback in `src/utils/geminiApi.ts` and is in `.env.example`
   history. **Rotate the key**, then remove the fallback and call a Netlify Function instead.
-- Leads, pipeline and outreach counts live in per-browser `localStorage`
-  (`pediplace_bot_leads`, pipeline keys in `DonorDiscovery.tsx`). Move to Supabase.
+- ~~Leads, pipeline and outreach counts in per-browser `localStorage`~~: done, the old PediBot
+  that kept them was removed; inquiries and drafts are in Supabase.
 - Sponsor data (`src/data/sponsors*.json`, `sponsorData.ts`) ships in the public bundle. Move to
   the `sponsors` table, readable by staff only.
-- Admin email is hardcoded in `src/utils/emailService.ts`. Move to configuration.
+- ~~Admin email hardcoded in `src/utils/emailService.ts`~~: done, file removed with the old PediBot.
 - `src/components/SymptomChecker.tsx` and `@google/generative-ai` are unused. Do not extend them.
-- Curated funders list (`src/data/curatedFunders.ts`) is being verified by a teammate in a
-  spreadsheet. Do not edit it until the checked version arrives.
+- ~~Curated funders list~~: removed at Shari's request (see Sponsor decisions).
 
 ## Target architecture
 ```
