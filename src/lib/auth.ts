@@ -60,3 +60,22 @@ export async function signIn(email: string, password: string): Promise<AuthUser>
 export async function signOut() {
   if (supabase) await supabase.auth.signOut();
 }
+
+export const MIN_PASSWORD_LENGTH = 8;
+
+/*
+ * Checks the current password first, so someone using an unlocked computer
+ * can't change a staff member's password.
+ */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  if (!supabase) throw new Error('not_configured');
+  const { data: { session } } = await supabase.auth.getSession();
+  const email = session?.user.email;
+  if (!email) throw new Error('signed_out');
+
+  const check = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+  if (check.error) throw new Error('wrong_current');
+
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw new Error(error.code === 'weak_password' ? 'weak' : error.code === 'same_password' ? 'same' : 'failed');
+}
