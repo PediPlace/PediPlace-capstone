@@ -69,8 +69,8 @@ Public site (React) ──► Netlify Function /api/site-bot ──► Azure Ope
                                    │  (reads approved `content`, writes `leads` via service role)
 Staff app (React, Supabase Auth) ──► Supabase (RLS) ; ──► Netlify Function /api/donor-bot ──► Azure OpenAI
 ```
-Schema (not written yet): `supabase/migrations/0001_init.sql` (profiles, leads, volunteers, sponsors, pipeline,
-content, outreach_drafts).
+Schema: `supabase/migrations/` (so far profiles, inquiries, inquiry_notes). Add a new numbered
+file for each change; never edit one that has already been run in Supabase.
 
 ## Phases (do them in order; one PR-sized change at a time)
 **Phase 0, secure foundation**

@@ -7,6 +7,7 @@ import SponsorChatInterface from './components/SponsorChatInterface';
 import SettingsPage from './components/SettingsPage';
 import DonorDiscovery from './components/DonorDiscovery';
 import BotLeadsPage from './components/BotLeadsPage';
+import ExternalInquiriesPage from './components/ExternalInquiriesPage';
 import { HandHeart } from 'lucide-react';
 import { Sponsor } from './types/sponsor';
 import { clearLegacyLogin, loadStaffUser, signOut } from './lib/auth';
@@ -92,6 +93,9 @@ function App() {
     switch (activeTab) {
       case 'dashboard':
         return <Dashboard />;
+
+      case 'inquiries':
+        return <ExternalInquiriesPage user={user!} />;
 
       case 'donor_bot':
         return (

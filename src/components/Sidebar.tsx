@@ -1,4 +1,4 @@
-import { BarChart3, HandHeart, Settings, LogOut, Sun, Moon, Bot, Heart, Inbox } from 'lucide-react';
+import { BarChart3, HandHeart, Settings, LogOut, Sun, Moon, Bot, Heart, Inbox, MessageSquareText } from 'lucide-react';
 import { AuthUser } from './LoginPage';
 
 interface SidebarProps {
@@ -12,6 +12,7 @@ interface SidebarProps {
 
 const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+  { id: 'inquiries', label: 'External Inquiries', icon: MessageSquareText },
   { id: 'donor_bot', label: 'Pediplace Interest Checker', icon: Bot },
 ] as const;
 
