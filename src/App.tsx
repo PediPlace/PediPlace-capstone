@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import LoginPage, { AuthUser } from './components/LoginPage';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
@@ -8,8 +8,10 @@ import SettingsPage from './components/SettingsPage';
 import DonorDiscovery from './components/DonorDiscovery';
 import BotLeadsPage from './components/BotLeadsPage';
 import ExternalInquiriesPage from './components/ExternalInquiriesPage';
+import OutreachPage from './components/OutreachPage';
 import { HandHeart } from 'lucide-react';
 import { Sponsor } from './types/sponsor';
+import type { StaffInquiry } from './lib/staffInquiries';
 import { clearLegacyLogin, loadStaffUser, signOut } from './lib/auth';
 import { supabase } from './lib/supabase';
 
@@ -20,6 +22,9 @@ function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedSponsor, setSelectedSponsor] = useState<Sponsor | null>(null);
   const [darkMode, setDarkMode] = useState(false);
+  /* Set by "Draft email" on an inquiry; the Outreach page picks it up once */
+  const [draftForInquiry, setDraftForInquiry] = useState<StaffInquiry | null>(null);
+  const clearDraftForInquiry = useCallback(() => setDraftForInquiry(null), []);
 
   // Restore the Supabase session on load so a refresh doesn't bounce staff back to login,
   // and drop back to the public page if the session ends (sign-out in another tab, expiry).
@@ -95,7 +100,18 @@ function App() {
         return <Dashboard />;
 
       case 'inquiries':
-        return <ExternalInquiriesPage user={user!} />;
+        return (
+          <ExternalInquiriesPage
+            user={user!}
+            onDraftEmail={(inquiry) => {
+              setDraftForInquiry(inquiry);
+              setActiveTab('outreach');
+            }}
+          />
+        );
+
+      case 'outreach':
+        return <OutreachPage user={user!} startFromInquiry={draftForInquiry} onStartHandled={clearDraftForInquiry} />;
 
       case 'donor_bot':
         return (

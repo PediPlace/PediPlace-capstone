@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { InquiryInterestType } from './inquiries';
+import { SITE_TEXT } from '../data/siteContent';
 
 /*
  * Staff-side reads and updates for the External Inquiries screen.
@@ -18,6 +19,15 @@ export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
   in_progress: 'In Progress',
   follow_up_needed: 'Follow-Up Needed',
   completed: 'Completed',
+};
+
+/* Same wording the visitor picked from on the form */
+export const INTEREST_LABELS: Record<InquiryInterestType, string> = {
+  volunteering: SITE_TEXT.formInterestVolunteering.en,
+  in_kind: SITE_TEXT.formInterestInKind.en,
+  play_for_a_purpose: SITE_TEXT.formInterestPlayForAPurpose.en,
+  clinical: SITE_TEXT.formInterestClinical.en,
+  other: SITE_TEXT.formInterestOther.en,
 };
 
 export interface StaffInquiry {

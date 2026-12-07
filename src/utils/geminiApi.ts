@@ -160,3 +160,8 @@ export async function generateGeminiResponse(prompt: string, context: string = '
   const text = context ? `Context: ${context}\n\n${prompt}` : prompt;
   return callAI([{ role: 'user', content: text }]);
 }
+
+/* One-off request to the staff assistant (used for email drafts) */
+export async function askAssistant(prompt: string): Promise<string> {
+  return callAI([{ role: 'user', content: prompt }]);
+}
