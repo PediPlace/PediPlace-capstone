@@ -1,15 +1,21 @@
-const AZURE_ENDPOINT =
-  'https://financeops-azure-openai-backup.openai.azure.com/openai/deployments/financeops-azure-openai-backup/chat/completions?api-version=2024-04-01-preview';
-const API_KEY = import.meta.env.VITE_OPENAI_API_KEY?.trim() || '5b4d8a7651294134b88ada1181a43795';
+import { supabase } from '../lib/supabase';
 
-function formatOpenAIError(status: number): string {
+// All AI calls go through the Netlify Function in netlify/functions/ai.ts,
+// which holds the Azure key and sets the system prompt. No keys in the browser.
+// Staff-only: the function checks the Supabase sign-in sent with each request.
+const AI_FUNCTION_URL = '/api/ai';
+
+function formatAIError(status: number): string {
   if (status === 429) {
-    return 'Azure OpenAI rate limit reached. Please wait a moment and try again.';
+    return 'The AI service is busy. Please wait a moment and try again.';
   }
-  if (status === 401 || status === 403) {
-    return 'Azure OpenAI rejected the request. Verify that your API key is valid and the deployment is accessible.';
+  if (status === 401) {
+    return 'Please sign in as staff to use the AI assistant.';
   }
-  return `Azure OpenAI request failed with status ${status}.`;
+  if (status === 500) {
+    return 'The AI service is not configured yet. Please contact the site administrator.';
+  }
+  return `The AI request failed with status ${status}.`;
 }
 
 export interface MediaAttachment {
@@ -43,54 +49,39 @@ export interface ConversationMessage {
   attachments?: MediaAttachment[];
 }
 
-type OpenAIContentPart =
-  | { type: 'text'; text: string }
-  | { type: 'image_url'; image_url: { url: string } };
-
-interface OpenAIMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string | OpenAIContentPart[];
+interface AIMessage {
+  role: 'user' | 'assistant';
+  content: string;
 }
 
-async function callOpenAI(messages: OpenAIMessage[]): Promise<string> {
-  const payload = {
-    messages,
-    temperature: 0.4,
-  };
+async function callAI(messages: AIMessage[]): Promise<string> {
+  const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+  if (!session) throw new Error(formatAIError(401));
 
   let res: Response;
   try {
-    res = await fetch(AZURE_ENDPOINT, {
+    res = await fetch(AI_FUNCTION_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': API_KEY,
-      },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ messages }),
     });
   } catch {
-    throw new Error('Unable to reach Azure OpenAI. Check your network connection and try again.');
+    throw new Error('Unable to reach the AI service. Check your network connection and try again.');
   }
 
   if (!res.ok) {
-    throw new Error(formatOpenAIError(res.status));
+    throw new Error(formatAIError(res.status));
   }
 
   const data = await res.json();
-  return data.choices?.[0]?.message?.content ?? '';
+  return typeof data.text === 'string' ? data.text : '';
 }
 
-function buildUserContent(text: string, attachments: MediaAttachment[]): string | OpenAIContentPart[] {
-  if (attachments.length === 0) return text;
-
-  const parts: OpenAIContentPart[] = [{ type: 'text', text }];
-  for (const att of attachments) {
-    parts.push({
-      type: 'image_url',
-      image_url: { url: `data:${att.mimeType};base64,${att.base64}` },
-    });
+/* Images and documents are no longer sent to the AI service */
+function assertNoAttachments(attachments: MediaAttachment[]): void {
+  if (attachments.length > 0) {
+    throw new Error('Attachments are not supported.');
   }
-  return parts;
 }
 
 export async function analyzeSymptoms(
@@ -132,11 +123,8 @@ Requirements:
 - Be clinically accurate
 - Return ONLY valid JSON, nothing else`;
 
-  const messages: OpenAIMessage[] = [
-    { role: 'user', content: buildUserContent(prompt, attachments) },
-  ];
-
-  const raw = await callOpenAI(messages);
+  assertNoAttachments(attachments);
+  const raw = await callAI([{ role: 'user', content: prompt }]);
   const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
 
   try {
@@ -148,47 +136,27 @@ Requirements:
   }
 }
 
+// medicalContext is ignored: the server sets the system prompt (no medical advice).
 export async function sendChatMessage(
   userMessage: string,
   history: ConversationMessage[],
-  medicalContext: string,
+  _medicalContext: string,
   attachments: MediaAttachment[] = []
 ): Promise<string> {
-  const systemPrompt = `You are a compassionate and knowledgeable medical AI assistant for PediPlace Healthcare Portal.
+  assertNoAttachments(attachments);
+  for (const msg of history) assertNoAttachments(msg.attachments ?? []);
 
-The user has completed a symptom analysis. Medical context:
-${medicalContext}
+  const messages: AIMessage[] = history.map((msg) => ({
+    role: msg.role === 'model' ? 'assistant' : 'user',
+    content: msg.text,
+  }));
+  messages.push({ role: 'user', content: userMessage });
 
-Your role:
-- Answer questions about their symptoms and possible conditions thoroughly
-- Explain medical terms in simple, understandable language
-- Provide practical advice for managing symptoms at home
-- Recommend when to seek professional care
-- Be empathetic and supportive
-- If images or documents are shared, analyze them in context of the patient's symptoms
-- Use bullet points or numbered lists when helpful for clarity
-- Always remind the user this is not a substitute for professional medical care`;
-
-  const messages: OpenAIMessage[] = [{ role: 'system', content: systemPrompt }];
-
-  for (const msg of history) {
-    const role: 'user' | 'assistant' = msg.role === 'model' ? 'assistant' : 'user';
-    messages.push({
-      role,
-      content: buildUserContent(msg.text, msg.attachments ?? []),
-    });
-  }
-
-  messages.push({
-    role: 'user',
-    content: buildUserContent(userMessage, attachments),
-  });
-
-  return callOpenAI(messages);
+  return callAI(messages);
 }
 
 // Backward compatibility
 export async function generateGeminiResponse(prompt: string, context: string = ''): Promise<string> {
   const text = context ? `Context: ${context}\n\n${prompt}` : prompt;
-  return callOpenAI([{ role: 'user', content: text }]);
+  return callAI([{ role: 'user', content: text }]);
 }
