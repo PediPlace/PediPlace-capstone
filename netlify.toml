@@ -8,8 +8,19 @@
   status = 200
   force = true
 
-# Public site bot: serve the single-page app at /site-bot
+# Public site bot is the home page (/). The older /site-bot link still works.
 [[redirects]]
   from = "/site-bot"
+  to = "/index.html"
+  status = 200
+
+# Staff app (sign-in required): /staff
+[[redirects]]
+  from = "/staff"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/staff/*"
   to = "/index.html"
   status = 200

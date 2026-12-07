@@ -14,7 +14,6 @@ import { supabase } from './lib/supabase';
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [darkMode, setDarkMode] = useState(false);
   /* Set by "Draft email" on an inquiry; the Outreach page picks it up once */
@@ -41,7 +40,6 @@ function App() {
 
   const handleLogin = (u: AuthUser) => {
     setUser(u);
-    setShowLogin(false);
     setActiveTab('dashboard');
   };
 
@@ -55,32 +53,18 @@ function App() {
     setActiveTab(tab);
   };
 
-  /* Wait for the session check so staff don't see the public page flash first */
+  /* Wait for the session check so signed-in staff don't see the login page flash first */
   if (!authChecked) return null;
 
-  /* ── Public Donor Discovery (default, no login required) ── */
-  if (!user && !showLogin) {
-    return (
-      <div className={darkMode ? 'dark' : ''}>
-        <DonorDiscovery
-          publicMode
-          darkMode={darkMode}
-          onToggleDark={() => setDarkMode(!darkMode)}
-          onLoginClick={() => setShowLogin(true)}
-        />
-      </div>
-    );
-  }
-
-  /* ── Login page ── */
-  if (!user && showLogin) {
+  /* ── Staff sign-in (/staff). The public site bot is at / ── */
+  if (!user) {
     return (
       <div className={darkMode ? 'dark' : ''}>
         <LoginPage
           onLogin={handleLogin}
           darkMode={darkMode}
           onToggleDark={() => setDarkMode(!darkMode)}
-          onBack={() => setShowLogin(false)}
+          onBack={() => window.location.assign('/')}
         />
       </div>
     );
@@ -90,12 +74,12 @@ function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <Dashboard user={user!} onNavigate={handleTabChange} />;
+        return <Dashboard user={user} onNavigate={handleTabChange} />;
 
       case 'inquiries':
         return (
           <ExternalInquiriesPage
-            user={user!}
+            user={user}
             onDraftEmail={(inquiry) => {
               setDraftForInquiry(inquiry);
               setActiveTab('outreach');
@@ -104,7 +88,7 @@ function App() {
         );
 
       case 'outreach':
-        return <OutreachPage user={user!} startFromInquiry={draftForInquiry} onStartHandled={clearDraftForInquiry} />;
+        return <OutreachPage user={user} startFromInquiry={draftForInquiry} onStartHandled={clearDraftForInquiry} />;
 
       case 'donor_bot':
         return (
@@ -119,14 +103,14 @@ function App() {
       case 'settings':
         return (
           <SettingsPage
-            user={user!}
+            user={user}
             darkMode={darkMode}
             onToggleDark={() => setDarkMode(!darkMode)}
           />
         );
 
       default:
-        return <Dashboard user={user!} onNavigate={handleTabChange} />;
+        return <Dashboard user={user} onNavigate={handleTabChange} />;
     }
   };
 
@@ -136,7 +120,7 @@ function App() {
         <Sidebar
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          user={user!}
+          user={user}
           onLogout={handleLogout}
           darkMode={darkMode}
           onToggleDark={() => setDarkMode(!darkMode)}

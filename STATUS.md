@@ -6,12 +6,13 @@ Update this file at the end of every change. Last updated: 2026-12-06.
 ## Where things live
 - Code: GitHub `ranjani017/PediPlace`. Netlify project `pediplace-sjvg` builds the live site from
   `main`. Each pull request gets a Deploy Preview. The site is private for now.
-- Public bot: `/site-bot`. The old PediBot and staff pages are still at `/`.
+- Public bot: the home page `/` (the older `/site-bot` link still works).
 - Approved wording from Kate: `docs/approved-content.md`.
 - Database and login: Supabase project `mjmegjfrdcwxggyshsfh`. Tables and access rules:
   `supabase/migrations/` (run each file once, in order). Form answers are saved by
   `netlify/functions/inquiry.ts`.
-- Staff app: tap the logo 5 times on `/` to sign in. External Inquiries is in the sidebar.
+- Staff app: `/staff` (sign-in required). The old PediBot is only inside it, under
+  "Previous project".
 
 ## Done
 - [x] Public site bot at `/site-bot`: four-option menu, links, medical redirect, fallback text
@@ -44,10 +45,13 @@ Update this file at the end of every change. Last updated: 2026-12-06.
 8. [x] Staff app follows Kate's sidebar: Dashboard (inquiry counts, new inquiries, drafts
        awaiting approval), External Inquiries, Donors & Funders (read-only 25-funder list with a
        "not reviewed yet" banner), Outreach / Draft Email. Removed Recent Bot Leads and Partner
-       sponsors; the old Dashboard's donor totals came from bundled sponsor data. Analytics
+       sponsors. The previous project's donor panels (97 donors, $542K, top donors) are back on
+       the Dashboard below the inquiry overview, labelled "not yet confirmed by PediPlace"
+       (Ranjani's choice for the demo; `DonorOverview.tsx`). Analytics
        left out for now: it repeated the Dashboard and External Inquiries counts. Add it back
        if Kate asks (her §3.4 lists counts by type and activity over time).
-9. [ ] Make the new bot the public home page, move the old PediBot behind login, rehearse the demo.
+9. [x] New bot is the public home page; staff app moved to `/staff`; the old PediBot is no
+       longer public. Demo script: `docs/demo-script.md`. Still to do: rehearse the demo.
 
 ## How we merge
 - Netlify's free plan has 300 credits a month (cycle ends Dec 21); each merge to `main` costs a
@@ -68,6 +72,9 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   ask the former teammate to regenerate the old key (it is still in the git history).
 - **Shari and Angelica (via Kate):** review the three proposed sample emails in
   `src/data/emailSamples.ts` (donation inquiry reply, thank-you, follow-up) and send edits.
+- **Kate:** the Dashboard shows the previous team's donor data (97 donors, $542K, names and
+  amounts). Is it current, and does PediPlace want staff to see it? If yes, move it into a
+  staff-only Supabase table; if no, remove `DonorOverview.tsx`.
 - **Kate:** we left out the Analytics page for now (it repeated the Dashboard); tell us if
   PediPlace wants it (inquiries by type, per week).
 - **Kate:** confirm the address and hours (her document says both "confirmed" and "marked for
@@ -80,8 +87,9 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   until the former teammate regenerates it.
 - AI drafts can invent facts (a test draft claimed "over 30,000 visits"). Step 7 gives the AI only
   approved facts and placeholders; staff must check every draft before sending.
-- The old PediBot (`/`, "Pediplace Interest Checker") still saves leads and pipeline in the
-  visitor's browser. It moves behind login in step 9.
-- Sponsor data (`src/data/sponsor*`) still ships in the public website files: Settings exports
+- The old PediBot ("Pediplace Interest Checker", staff-only now) still keeps its leads and
+  pipeline in each staff member's browser, not in Supabase.
+- Sponsor data (`src/data/sponsor*`) is still inside the staff app's website files (not loaded
+  on the public page, but downloadable by someone who knows the file name): Settings exports
   it. The 25-funder list does too (old PediBot and Donors & Funders). Both move into Supabase
   once Shari has reviewed them.

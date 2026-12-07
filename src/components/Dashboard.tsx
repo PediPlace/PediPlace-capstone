@@ -3,11 +3,12 @@ import { Inbox, Clock, AlertCircle, CheckCircle2, Mail, ArrowRight, Lock } from 
 import { AuthUser } from './LoginPage';
 import { INQUIRY_STATUS_LABELS, INTEREST_LABELS } from '../lib/staffInquiries';
 import { countBy, loadStaffStats, type StaffStats } from '../lib/staffStats';
+import DonorOverview from './DonorOverview';
 
 /*
  * First screen after staff sign-in (docs/approved-content.md §3, "Internal home screen"):
  * new inquiries, inquiries awaiting follow-up, open and completed follow-ups, basic counts.
- * No donor totals or donor names: PediPlace hasn't confirmed a data source for them.
+ * Below that, the previous project's donor panels (DonorOverview), labelled as unconfirmed.
  */
 
 interface DashboardProps {
@@ -151,6 +152,8 @@ export default function Dashboard({ user, onNavigate }: DashboardProps) {
             )}
           </>
         )}
+
+        <DonorOverview />
       </div>
     </div>
   );
