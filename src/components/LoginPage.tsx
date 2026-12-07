@@ -1,28 +1,15 @@
 import React, { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff, Sun, Moon, ArrowLeft, Heart } from 'lucide-react';
+import { signIn } from '../lib/auth';
+import type { AuthUser } from '../lib/auth';
 
-export interface AuthUser {
-  email: string;
-  firstName: string;
-  lastName: string;
-}
+export type { AuthUser } from '../lib/auth';
 
-interface AllowedUser extends AuthUser {
-  password?: string;
-}
-
-const DEFAULT_ACCESS_PASSWORD = '123';
-const ADMIN_ACCESS_PASSWORD = 'Healthy2026!';
-
-const ALLOWED_USERS: AllowedUser[] = [
-  { email: 'emily.lai@utdallas.edu', firstName: 'Emily', lastName: 'Lai' },
-  { email: 'rohanshaileshkumar.mahajan@utdallas.edu', firstName: 'Rohan', lastName: 'Mahajan' },
-  { email: 'maanasakeertana.malladi@utdallas.edu', firstName: 'Maanasa', lastName: 'Malladi' },
-  { email: 'saivishnu.malladi@utdallas.edu', firstName: 'Sai', lastName: 'Malladi' },
-  { email: 'meharkaur.matta@utdallas.edu', firstName: 'Mehar', lastName: 'Matta' },
-  { email: 'info@pediplace.org', firstName: 'PediPlace', lastName: 'Admin', password: ADMIN_ACCESS_PASSWORD },
-  { email: 'angelica.olvera@pediplace.org', firstName: 'Angelica', lastName: 'Olvera', password: ADMIN_ACCESS_PASSWORD },
-];
+const ERROR_TEXT: Record<string, string> = {
+  invalid_credentials: 'Invalid email or password.',
+  no_profile: 'This account is not set up for staff access. Please contact an administrator.',
+  not_configured: 'Sign-in is not configured yet. Please contact an administrator.',
+};
 
 interface LoginPageProps {
   onLogin: (user: AuthUser) => void;
@@ -38,28 +25,19 @@ export default function LoginPage({ onLogin, darkMode, onToggleDark, onBack }: L
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     setError('');
-
-    const matched = ALLOWED_USERS.find(
-      (u) => u.email === email.toLowerCase().trim()
-    );
-
-    const expectedPassword = matched?.password ?? DEFAULT_ACCESS_PASSWORD;
-
-    if (!matched || password !== expectedPassword) {
-      setError('Access denied. Invalid credentials or unauthorized email.');
-      return;
-    }
-
     setIsLoading(true);
-    const { password: _pw, ...user } = matched;
-    void _pw;
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const user = await signIn(email.trim(), password);
       onLogin(user);
-    }, 900);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      setError(ERROR_TEXT[code] ?? 'Sign-in failed. Please try again.');
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -150,7 +128,7 @@ export default function LoginPage({ onLogin, darkMode, onToggleDark, onBack }: L
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                   className="w-full bg-gray-50 dark:bg-slate-800/50 border border-gray-200 dark:border-slate-700/60 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-600 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-pedi-400 dark:focus:border-pedi-500/60 focus:ring-2 focus:ring-pedi-100 dark:focus:ring-pedi-500/15 transition-all text-sm"
-                  placeholder="name@UTDallas.edu"
+                  placeholder="name@pediplace.org"
                   required
                   autoComplete="email"
                 />

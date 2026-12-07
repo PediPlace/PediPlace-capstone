@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LoginPage, { AuthUser } from './components/LoginPage';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
@@ -9,48 +9,55 @@ import DonorDiscovery from './components/DonorDiscovery';
 import BotLeadsPage from './components/BotLeadsPage';
 import { HandHeart } from 'lucide-react';
 import { Sponsor } from './types/sponsor';
-
-const AUTH_STORAGE_KEY = 'pediplace_auth_user';
+import { clearLegacyLogin, loadStaffUser, signOut } from './lib/auth';
+import { supabase } from './lib/supabase';
 
 function App() {
-  // Restore the logged-in user from localStorage on mount so a refresh doesn't
-  // bounce the user back to the login page.
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    try {
-      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object' && typeof parsed.email === 'string') {
-        return parsed as AuthUser;
-      }
-      return null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [selectedSponsor, setSelectedSponsor] = useState<Sponsor | null>(null);
   const [darkMode, setDarkMode] = useState(false);
 
+  // Restore the Supabase session on load so a refresh doesn't bounce staff back to login,
+  // and drop back to the public page if the session ends (sign-out in another tab, expiry).
+  useEffect(() => {
+    clearLegacyLogin();
+    let cancelled = false;
+    loadStaffUser()
+      .then((u) => { if (!cancelled) setUser(u); })
+      .catch(() => { /* treat as signed out */ })
+      .finally(() => { if (!cancelled) setAuthChecked(true); });
+    const subscription = supabase?.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') setUser(null);
+    }).data.subscription;
+    return () => {
+      cancelled = true;
+      subscription?.unsubscribe();
+    };
+  }, []);
+
   const handleLogin = (u: AuthUser) => {
     setUser(u);
     setShowLogin(false);
     setActiveTab('dashboard');
-    try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(u)); } catch { /* ignore */ }
   };
 
   const handleLogout = () => {
     setUser(null);
     setActiveTab('dashboard');
     setSelectedSponsor(null);
-    try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch { /* ignore */ }
+    void signOut();
   };
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     if (tab !== 'sponsors') setSelectedSponsor(null);
   };
+
+  /* Wait for the session check so staff don't see the public page flash first */
+  if (!authChecked) return null;
 
   /* ── Public Donor Discovery (default, no login required) ── */
   if (!user && !showLogin) {
