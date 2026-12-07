@@ -7,6 +7,8 @@ export interface AuthUser {
   firstName: string;
   lastName: string;
   role: StaffRole;
+  /* Only staff an admin has given inquiry access (Shari and Angelica) */
+  canViewInquiries: boolean;
 }
 
 /* The old hardcoded login stored the user here. Cleared so it can't be reused. */
@@ -27,7 +29,7 @@ export async function loadStaffUser(): Promise<AuthUser | null> {
 
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('email, full_name, role')
+    .select('email, full_name, role, can_view_inquiries')
     .eq('id', session.user.id)
     .maybeSingle();
   if (error || !profile) return null;
@@ -40,6 +42,7 @@ export async function loadStaffUser(): Promise<AuthUser | null> {
     firstName: firstName || email.split('@')[0] || 'Staff',
     lastName: rest.join(' '),
     role: profile.role as StaffRole,
+    canViewInquiries: profile.can_view_inquiries === true,
   };
 }
 
