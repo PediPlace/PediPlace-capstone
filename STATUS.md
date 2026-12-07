@@ -41,7 +41,12 @@ Update this file at the end of every change. Last updated: 2026-12-06.
        AI personalisation from approved facts only, edit, save, approve (locks the draft). The app
        never sends: staff open the approved email in their own email app. "Draft email" button
        on each inquiry. Needs `0003_outreach_drafts.sql` run in Supabase.
-8. [ ] Donors & Funders (read-only 25-funder list) and Analytics.
+8. [x] Staff app follows Kate's sidebar: Dashboard (inquiry counts, new inquiries, drafts
+       awaiting approval), External Inquiries, Donors & Funders (read-only 25-funder list with a
+       "not reviewed yet" banner), Outreach / Draft Email. Removed Recent Bot Leads and Partner
+       sponsors; the old Dashboard's donor totals came from bundled sponsor data. Analytics
+       left out for now: it repeated the Dashboard and External Inquiries counts. Add it back
+       if Kate asks (her §3.4 lists counts by type and activity over time).
 9. [ ] Make the new bot the public home page, move the old PediBot behind login, rehearse the demo.
 
 ## How we merge
@@ -63,6 +68,8 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   ask the former teammate to regenerate the old key (it is still in the git history).
 - **Shari and Angelica (via Kate):** review the three proposed sample emails in
   `src/data/emailSamples.ts` (donation inquiry reply, thank-you, follow-up) and send edits.
+- **Kate:** we left out the Analytics page for now (it repeated the Dashboard); tell us if
+  PediPlace wants it (inquiries by type, per week).
 - **Kate:** confirm the address and hours (her document says both "confirmed" and "marked for
   confirmation"); send the reviewed 25-funder list.
 - **Angelica:** review the Spanish text, then set `SPANISH_ENABLED = true`.
@@ -73,6 +80,8 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   until the former teammate regenerates it.
 - AI drafts can invent facts (a test draft claimed "over 30,000 visits"). Step 7 gives the AI only
   approved facts and placeholders; staff must check every draft before sending.
-- Staff pages other than login still read browser storage and bundled sponsor data; only the
-  database tables are protected so far.
-- Sponsor data ships in the public website files until it moves into Supabase.
+- The old PediBot (`/`, "Pediplace Interest Checker") still saves leads and pipeline in the
+  visitor's browser. It moves behind login in step 9.
+- Sponsor data (`src/data/sponsor*`) still ships in the public website files: Settings exports
+  it. The 25-funder list does too (old PediBot and Donors & Funders). Both move into Supabase
+  once Shari has reviewed them.

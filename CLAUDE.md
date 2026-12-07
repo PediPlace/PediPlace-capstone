@@ -33,7 +33,8 @@ Full text: `docs/approved-content.md`. If that file and the code disagree, that 
   "leads" in the plan below. Email alert goes to Angelica only; only Shari Markey and Angelica can
   see inquiries. Statuses: New, In Progress, Follow-Up Needed, Completed, plus internal notes.
 - Staff app: dashboard after login, then sidebar: External Inquiries, Donors & Funders,
-  Outreach / Draft Email, Analytics.
+  Outreach / Draft Email. Kate also listed Analytics; Ranjani left it out for now (Dec 2026)
+  because it repeated the Dashboard and External Inquiries counts. Add it back only if asked.
 - **No donor pipeline** (no Cold -> Contacted -> Responded -> Awarded stages, no prospecting).
   Donors & Funders shows only the 25-funder list once Shari has reviewed it.
 - Draft emails start from the three samples (donation inquiry reply, thank-you, follow-up),
@@ -46,8 +47,8 @@ Full text: `docs/approved-content.md`. If that file and the code disagree, that 
 - One small PR per step. Check the Netlify Deploy Preview before merging to `main`
   (Netlify builds the live site from `main`).
 - Update `STATUS.md` at the end of every change.
-- `npm run typecheck` has 25 errors that existed before this work. Compare against that
-  baseline; do not add new ones.
+- `npm run typecheck` has 21 errors that existed before this work (was 25; old staff pages
+  removed in step 8). Compare against that baseline; do not add new ones.
 
 ## Current state (as of Nov 2026), known problems to fix
 - Login is client-side with hardcoded passwords and an email allowlist in

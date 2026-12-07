@@ -1,4 +1,4 @@
-import { BarChart3, HandHeart, Settings, LogOut, Sun, Moon, Bot, Heart, Inbox, MessageSquareText, Mail } from 'lucide-react';
+import { BarChart3, Settings, LogOut, Sun, Moon, Bot, Heart, MessageSquareText, Mail, Landmark } from 'lucide-react';
 import { AuthUser } from './LoginPage';
 
 interface SidebarProps {
@@ -10,16 +10,17 @@ interface SidebarProps {
   onToggleDark: () => void;
 }
 
+/* Kate's staff sidebar (docs/approved-content.md §3) */
 const menuItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'inquiries', label: 'External Inquiries', icon: MessageSquareText },
+  { id: 'funders', label: 'Donors & Funders', icon: Landmark },
   { id: 'outreach', label: 'Outreach / Draft Email', icon: Mail },
-  { id: 'donor_bot', label: 'Pediplace Interest Checker', icon: Bot },
 ] as const;
 
+/* The previous project's PediBot, kept until it moves behind login (step 9) */
 const donorSubItems = [
-  { id: 'sponsors', label: 'Partner sponsors', icon: HandHeart },
-  { id: 'bot_leads', label: 'Recent Bot Leads', icon: Inbox },
+  { id: 'donor_bot', label: 'Pediplace Interest Checker', icon: Bot },
 ] as const;
 
 const settingsItem = { id: 'settings' as const, label: 'Settings', icon: Settings };
@@ -100,7 +101,7 @@ export default function Sidebar({ activeTab, onTabChange, user, onLogout, darkMo
           })}
           <li className="pt-2 mt-2 border-t border-gray-100 dark:border-slate-800">
             <p className="text-[10px] font-bold text-gray-400 dark:text-slate-600 uppercase tracking-widest px-3 py-1.5">
-              Donors
+              Previous project
             </p>
             <ul className="space-y-0.5 pl-0">
               {donorSubItems.map((item) => {
