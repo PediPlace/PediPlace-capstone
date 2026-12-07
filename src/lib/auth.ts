@@ -82,3 +82,47 @@ export async function changePassword(currentPassword: string, newPassword: strin
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) throw new Error(error.code === 'weak_password' ? 'weak' : error.code === 'same_password' ? 'same' : 'failed');
 }
+
+/* ── Forgot password ─────────────────────────────────────────────────────────────────
+ * 1. requestPasswordReset emails a one-time link (sent by Supabase) back to /staff.
+ * 2. main.tsx sees the link's "type=recovery" before Supabase reads it and sets
+ *    RECOVERY_KEY, so App shows the "set a new password" screen instead of the dashboard.
+ * 3. finishPasswordReset saves the new password.
+ */
+export const RECOVERY_KEY = 'pediplace_password_recovery';
+export const AUTH_LINK_ERROR_KEY = 'pediplace_auth_link_error';
+
+export function isPasswordRecovery(): boolean {
+  try { return sessionStorage.getItem(RECOVERY_KEY) === '1'; } catch { return false; }
+}
+
+/* Returns and clears an error from an expired or already-used email link */
+export function takeAuthLinkError(): string | null {
+  try {
+    const code = sessionStorage.getItem(AUTH_LINK_ERROR_KEY);
+    sessionStorage.removeItem(AUTH_LINK_ERROR_KEY);
+    return code;
+  } catch {
+    return null;
+  }
+}
+
+/* Always resolves for unknown emails too, so the page can't reveal who has an account */
+export async function requestPasswordReset(email: string): Promise<void> {
+  if (!supabase) throw new Error('not_configured');
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/staff`,
+  });
+  if (error && (error.status === 429 || error.code === 'over_email_send_rate_limit')) throw new Error('rate_limited');
+}
+
+export async function finishPasswordReset(newPassword: string): Promise<void> {
+  if (!supabase) throw new Error('not_configured');
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw new Error(error.code === 'weak_password' ? 'weak' : error.code === 'same_password' ? 'same' : 'failed');
+  try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ }
+}
+
+export function cancelPasswordRecovery() {
+  try { sessionStorage.removeItem(RECOVERY_KEY); } catch { /* ignore */ }
+}
