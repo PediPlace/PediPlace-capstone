@@ -1,6 +1,7 @@
 /* Fields from docs/approved-content.md §2.3 (volunteer / in-kind interest form) */
 
-export type InquiryInterestType = 'volunteering' | 'in_kind' | 'play_for_a_purpose' | 'clinical' | 'other';
+export const INQUIRY_INTEREST_TYPES = ['volunteering', 'in_kind', 'play_for_a_purpose', 'clinical', 'other'] as const;
+export type InquiryInterestType = (typeof INQUIRY_INTEREST_TYPES)[number];
 
 export interface Inquiry {
   name: string;
@@ -49,6 +50,7 @@ export function validateInquiry(inquiry: Inquiry): InquiryErrors {
   for (const field of REQUIRED) {
     if (!inquiry[field]) errors[field] = 'required';
   }
+  if (!INQUIRY_INTEREST_TYPES.includes(inquiry.interestType as InquiryInterestType)) errors.interestType = 'required';
   if (!errors.email && !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(inquiry.email)) errors.email = 'email';
   if (!errors.phone) {
     const digits = inquiry.phone.replace(/\D/g, '');
@@ -57,9 +59,16 @@ export function validateInquiry(inquiry: Inquiry): InquiryErrors {
   return errors;
 }
 
-// TODO: save to Supabase with a timestamp and send the alert to INQUIRY_RECIPIENTS
-// (Angelica only, per docs/approved-content.md §2.3). Until then nothing is saved.
-export async function submitInquiry(inquiry: Inquiry): Promise<{ success: boolean }> {
-  console.log('Inquiry submitted (not saved or sent yet):', inquiry);
-  return { success: true };
+/*
+ * Sends the form to the Netlify Function (netlify/functions/inquiry.ts), which saves it in
+ * Supabase. The browser never writes to the database directly.
+ * TODO: the function should also email the alert to Angelica only (docs/approved-content.md §2.3).
+ */
+export async function submitInquiry(inquiry: Inquiry, language: 'en' | 'es' = 'en'): Promise<{ success: boolean }> {
+  const response = await fetch('/api/inquiry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...inquiry, language }),
+  });
+  return { success: response.ok };
 }

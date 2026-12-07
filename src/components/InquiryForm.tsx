@@ -86,7 +86,7 @@ export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormPr
 
     setSubmitting(true);
     try {
-      const result = await submitInquiry(inquiry);
+      const result = await submitInquiry(inquiry, lang);
       if (result.success) {
         onSuccess();
         return;
