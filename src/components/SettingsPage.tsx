@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { AuthUser } from './LoginPage';
 import { allSponsors } from '../data/sponsorData';
+import ChangePasswordCard from './ChangePasswordCard';
 
 interface SettingsPageProps {
   user: AuthUser;
@@ -304,6 +305,8 @@ export default function SettingsPage({ user, darkMode, onToggleDark }: SettingsP
 
   const renderSecurity = () => (
     <div className="space-y-4">
+      <ChangePasswordCard />
+
       <SectionCard title="Access Control">
         <RowItem label="Two-Factor Authentication" description="Adds an extra verification step on login">
           <Toggle enabled={twoFactor} onToggle={() => setTwoFactor(!twoFactor)} />
@@ -323,8 +326,8 @@ export default function SettingsPage({ user, darkMode, onToggleDark }: SettingsP
             </select>
           </div>
         </RowItem>
-        <RowItem label="Authorized Users" description="Only these UTDallas emails may log in">
-          <span className="text-sm text-gray-500 dark:text-slate-500">5 users</span>
+        <RowItem label="Authorized Users" description="Staff accounts are added by an admin in Supabase">
+          <span className="text-sm text-gray-500 dark:text-slate-500">Managed in Supabase</span>
         </RowItem>
       </SectionCard>
 
