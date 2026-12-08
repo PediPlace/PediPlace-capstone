@@ -28,7 +28,11 @@ Full text: `docs/approved-content.md`. If that file and the code disagree, that 
 - Public bot text comes only from `docs/approved-content.md` (in code: `src/data/siteContent.ts`).
   Phone 469-322-3660. Never show donor names, totals, pipeline data or internal notes publicly.
 - Public menu: Learn About PediPlace, Donate, Volunteer & In-Kind Support, Contact / Ask a Question.
-- Spanish stays hidden (`SPANISH_ENABLED = false`) until Angelica Olvera reviews it.
+- Spanish: Kate asked for Angelica Olvera to review it before publishing. Ranjani turned the
+  toggle on (`SPANISH_ENABLED = true`, Dec 2026) before that review; apply Angelica's edits when they arrive.
+- Typed questions are matched by keyword to approved answers (`src/utils/siteQuestions.ts`, no AI).
+  Insurance, eligibility and price questions always get the fallback.
+- Play for a Purpose shows as a dated "Upcoming event" banner (`UPCOMING_EVENT`), hidden after the event day.
 - The volunteer / in-kind form saves to an **inquiries** table (fields and timestamp). This replaces
   "leads" in the plan below. Email alert goes to Angelica only; only Shari Markey and Angelica can
   see inquiries. Statuses: New, In Progress, Follow-Up Needed, Completed, plus internal notes.

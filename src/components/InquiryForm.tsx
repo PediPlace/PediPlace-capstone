@@ -9,6 +9,8 @@ interface InquiryFormProps {
   lang: Lang;
   onSuccess: () => void;
   onCancel: () => void;
+  /* Pre-selects the interest type, e.g. Play for a Purpose from the event banner */
+  initialInterest?: InquiryInterestType;
 }
 
 const EMPTY_INQUIRY: Inquiry = {
@@ -58,8 +60,8 @@ const LABEL_CLASS = 'block text-xs font-semibold text-gray-600 mb-1';
 const INPUT_CLASS =
   'w-full text-sm bg-white border border-gray-200 text-gray-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100';
 
-export default function InquiryForm({ lang, onSuccess, onCancel }: InquiryFormProps) {
-  const [values, setValues] = useState<Inquiry>(EMPTY_INQUIRY);
+export default function InquiryForm({ lang, onSuccess, onCancel, initialInterest }: InquiryFormProps) {
+  const [values, setValues] = useState<Inquiry>(() => ({ ...EMPTY_INQUIRY, interestType: initialInterest ?? '' }));
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
