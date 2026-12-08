@@ -28,6 +28,10 @@ Update this file at the end of every change. Last updated: 2026-12-06.
 - [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Spring fundraiser or Play for a
       Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica.
       Kate to confirm the new wording.
+- [x] Outreach: approved emails can now be deleted (Delete button, with a confirmation) so the
+      list doesn't keep growing. The author can delete their own; Shari and Angelica can delete
+      any. Approved emails still can't be edited. **Needs `0004_delete_approved_drafts.sql` run
+      in Supabase**, or the Delete button shows an error.
 - [x] Supabase project created and set up: `0001_init.sql` run (old draft tables removed first),
       sign-ups off, first admin created, Netlify has the URL, publishable key and secret key.
 - [x] Real staff login with Supabase on the live site, plus change password in Settings (PR #4).

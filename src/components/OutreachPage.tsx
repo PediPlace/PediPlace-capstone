@@ -289,13 +289,21 @@ function DraftEditor({ saved, startInquiry = null, inquiries, onSaved, onDiscard
   };
 
   const discard = async () => {
-    if (!saved || !window.confirm('Discard this draft? It will be deleted and cannot be recovered.')) return;
+    const question = locked
+      ? 'Delete this approved email? It is removed from the list for everyone and cannot be recovered. Anything already sent from your own email is not affected.'
+      : 'Discard this draft? It will be deleted and cannot be recovered.';
+    if (!saved || !window.confirm(question)) return;
     setBusy('discard');
     try {
       await discardDraft(saved.id);
       onDiscarded(saved.id);
     } catch {
-      setMessage({ kind: 'error', text: "Couldn't discard this draft." });
+      setMessage({
+        kind: 'error',
+        text: locked
+          ? "Couldn't delete this email. Only its author, Shari or Angelica can delete an approved email."
+          : "Couldn't discard this draft.",
+      });
       setBusy('');
     }
   };
@@ -322,7 +330,7 @@ function DraftEditor({ saved, startInquiry = null, inquiries, onSaved, onDiscard
           <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-emerald-800 dark:text-emerald-200">
             <p className="font-semibold">Approved{saved.approvedAt ? ` on ${formatDate(saved.approvedAt)}` : ''}. This draft is locked.</p>
-            <p className="mt-0.5">Send it from your own email: open it in your email app or copy it. To change it, start a new draft.</p>
+            <p className="mt-0.5">Send it from your own email: open it in your email app or copy it. To change it, start a new draft; to remove it, press Delete.</p>
           </div>
         </div>
       )}
@@ -451,6 +459,10 @@ function DraftEditor({ saved, startInquiry = null, inquiries, onSaved, onDiscard
               <button type="button" onClick={() => void copy()} className={secondaryBtn}>
                 <Copy className="w-4 h-4" />
                 {copied ? 'Copied' : 'Copy email'}
+              </button>
+              <button type="button" onClick={() => void discard()} disabled={!!busy} className="ml-auto inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400 px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-40">
+                <Trash2 className="w-4 h-4" />
+                Delete
               </button>
             </>
           ) : confirmApprove ? (
