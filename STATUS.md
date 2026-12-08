@@ -28,6 +28,9 @@ Update this file at the end of every change. Last updated: 2026-12-06.
 - [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Play for a
       Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica
       for getting involved and the latest fundraiser.
+- [x] Interest form: "Play for a Purpose" removed from the interest-type choices (Ranjani, Dec 2026).
+      The banner's "I'm interested" now opens the form with nothing pre-selected. Older inquiries
+      with that interest still show normally in the staff app.
       Kate to confirm the new wording.
 - [x] Outreach: approved emails can now be deleted (Delete button, with a confirmation) so the
       list doesn't keep growing. The author can delete their own; Shari and Angelica can delete

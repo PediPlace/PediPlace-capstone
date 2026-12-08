@@ -105,7 +105,7 @@ export default function SiteBot() {
       { role: 'user', text: UPCOMING_EVENT.interested },
       { role: 'bot', text: UPCOMING_EVENT.details },
     ]);
-    openForm('play_for_a_purpose');
+    openForm();
   };
 
   /* Typed or example questions: answered only from approved text, otherwise the fallback */
