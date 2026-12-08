@@ -11,15 +11,20 @@ Update this file at the end of every change. Last updated: 2026-12-06.
 - Database and login: Supabase project `mjmegjfrdcwxggyshsfh`. Tables and access rules:
   `supabase/migrations/` (run each file once, in order). Form answers are saved by
   `netlify/functions/inquiry.ts`.
-- Staff app: `/staff` (sign-in required). The old PediBot is only inside it, under
-  "Previous project".
+- Staff app: `/staff` (sign-in required).
 
 ## Done
 - [x] Public site bot at `/site-bot`: four-option menu, links, medical redirect, fallback text
       (PR #1, merged).
 - [x] Volunteer / in-kind interest form in the bot, saved to the Supabase `inquiries` table
       (tested on the live site).
-- [x] Kate's approved content in the bot; Spanish hidden until Angelica reviews it (PR #2).
+- [x] Kate's approved content in the bot (PR #2).
+- [x] Site bot polish: English / Español toggle turned on (Ranjani's call, before Angelica's
+      review); Play for a Purpose "Upcoming event" banner with an "I'm interested" button that
+      opens the form with Play for a Purpose selected (hides itself after April 11, 2027);
+      typed questions answered from the approved text by keyword, with example questions
+      under the welcome message. Insurance, eligibility and price questions still get the
+      "contact PediPlace" fallback.
 - [x] Supabase project created and set up: `0001_init.sql` run (old draft tables removed first),
       sign-ups off, first admin created, Netlify has the URL, publishable key and secret key.
 - [x] Real staff login with Supabase on the live site, plus change password in Settings (PR #4).
@@ -94,7 +99,8 @@ Update this file at the end of every change. Last updated: 2026-12-06.
   PediPlace wants it (inquiries by type, per week).
 - **Kate:** confirm the address and hours (her document says both "confirmed" and "marked for
   confirmation").
-- **Angelica:** review the Spanish text, then set `SPANISH_ENABLED = true`.
+- **Angelica:** review the Spanish text (now live). Lines to check are marked
+  `TODO: Angelica to review Spanish` in `src/data/siteContent.ts`.
 - **Before launch:** change the form alert email in `src/config/recipients.ts` to Angelica's.
 
 ## Known risks still live on the site

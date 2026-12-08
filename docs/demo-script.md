@@ -18,7 +18,9 @@ Live site: https://pediplace-sjvg.netlify.app/ (public) and `/staff` (staff app)
 Open https://pediplace-sjvg.netlify.app/
 
 1. **"This is what a visitor sees."** Point out the four options Kate approved: Learn About
-   PediPlace, Donate, Volunteer & In-Kind Support, Contact / Ask a Question.
+   PediPlace, Donate, Volunteer & In-Kind Support, Contact / Ask a Question, and the
+   **Upcoming event** banner for Play for a Purpose (it hides itself after the event).
+   Click an example question such as **What are your hours?** to show typed questions work.
 2. **Learn About PediPlace**: approved wording only, with a link to the official website.
 3. **Donate**: goes straight to PediPlace's secure donation page. No amounts or donor names are shown.
 4. **Volunteer & In-Kind Support**: current needs, "all donated items must be new", Play for a
@@ -30,7 +32,7 @@ Open https://pediplace-sjvg.netlify.app/
    *Say:* "If the answer isn't in the approved content, it says so and offers to connect them
    with staff. It never guesses hours, prices or eligibility."
 
-Spanish is built but hidden until Angelica reviews it.
+Click **ESP** at the top right to show the Spanish version, then switch back to **EN**.
 
 ## Part 2: the staff app (6 minutes)
 
@@ -62,7 +64,7 @@ Open `/staff` and sign in.
   foundations. Since Shari writes PediPlace's grants herself, we've left it out, but it can come
   back if it would ever help her research."
 - Waiting on PediPlace: Shari and Angelica's edits to the
-  three sample emails, Angelica's Spanish review, Kate confirming address and hours.
+  three sample emails, Angelica's review of the Spanish wording, Kate confirming address and hours.
 
 ## If something goes wrong
 

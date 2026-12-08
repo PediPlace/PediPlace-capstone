@@ -30,6 +30,22 @@ export default {
           900: '#762e13',
         },
       },
+      keyframes: {
+        wiggle: {
+          '0%, 60%, 100%': { transform: 'rotate(0deg)' },
+          '15%': { transform: 'rotate(-14deg)' },
+          '30%': { transform: 'rotate(10deg)' },
+          '45%': { transform: 'rotate(-6deg)' },
+        },
+        confetti: {
+          '0%': { opacity: '1', transform: 'translate(0, 0) scale(0.4)' },
+          '100%': { opacity: '0', transform: 'translate(var(--dx), var(--dy)) scale(1)' },
+        },
+      },
+      animation: {
+        wiggle: 'wiggle 1.2s ease-in-out 0.4s 2',
+        confetti: 'confetti 0.9s ease-out 0.4s both',
+      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },

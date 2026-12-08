@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import { Repeat, Send } from 'lucide-react';
-import { SITE_MENU, SITE_TEXT, SPANISH_ENABLED } from '../data/siteContent';
+import type { CSSProperties, FormEvent } from 'react';
+import { PartyPopper, Repeat, Send, X } from 'lucide-react';
+import {
+  EXAMPLE_QUESTIONS,
+  EXAMPLES_SHOWN,
+  FEWER_QUESTIONS,
+  MORE_QUESTIONS,
+  SITE_MENU,
+  SITE_TEXT,
+  SPANISH_ENABLED,
+  TRY_ASKING,
+  UPCOMING_EVENT,
+  isEventUpcoming,
+} from '../data/siteContent';
 import type { SiteMenuItem } from '../data/siteContent';
 import InquiryForm from './InquiryForm';
+import type { InquiryInterestType } from '../lib/inquiries';
 import { isMedicalQuestion } from '../utils/medicalQuestion';
+import { matchSiteTopic } from '../utils/siteQuestions';
 import type { Lang } from '../utils/translations';
 
 /* Bot messages keep both languages so the toggle re-translates the whole chat */
@@ -18,6 +31,16 @@ const LANGS: { id: Lang; short: string; label: string }[] = [
 ];
 
 const WELCOME: SiteBotMsg[] = [{ role: 'bot', text: SITE_TEXT.welcome }];
+
+/* Confetti pieces that pop out of the event icon once (skipped with reduced motion) */
+const CONFETTI: { color: string; dx: string; dy: string }[] = [
+  { color: 'bg-pedi-orange-400', dx: '-22px', dy: '-18px' },
+  { color: 'bg-blue-500', dx: '20px', dy: '-20px' },
+  { color: 'bg-pedi-400', dx: '24px', dy: '6px' },
+  { color: 'bg-pink-400', dx: '-24px', dy: '8px' },
+  { color: 'bg-amber-300', dx: '4px', dy: '-26px' },
+  { color: 'bg-indigo-400', dx: '-6px', dy: '24px' },
+];
 
 /* Emails, website addresses and US phone numbers in our own content become links */
 const LINK_PATTERN = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?:\/\/|www\.)[\w-]+(?:\.[\w-]+)+(?:\/[\w\-./?=&#%]*)?|\b\d{3}-\d{3}-\d{4}\b)/;
@@ -50,6 +73,10 @@ export default function SiteBot() {
   const [lang, setLang] = useState<Lang>('en');
   const [input, setInput] = useState('');
   const [formOpen, setFormOpen] = useState(false);
+  const [formInterest, setFormInterest] = useState<InquiryInterestType | undefined>();
+  const [eventUpcoming] = useState(() => isEventUpcoming());
+  const [eventHidden, setEventHidden] = useState(false);
+  const [allExamples, setAllExamples] = useState(false);
   // Chat is kept in memory only: nothing is stored or sent anywhere.
   const [messages, setMessages] = useState<SiteBotMsg[]>(WELCOME);
   const lastMsgRef = useRef<HTMLDivElement>(null);
@@ -62,9 +89,40 @@ export default function SiteBot() {
     if (messages.length > 1) lastMsgRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const openForm = (interest?: InquiryInterestType) => {
+    setFormInterest(interest);
+    setFormOpen(true);
+  };
+
   const handleMenu = (item: SiteMenuItem) => {
     setMessages((prev) => [...prev, { role: 'user', text: item.label }, { role: 'bot', text: item.body }]);
-    if (item.id === 'volunteer') setFormOpen(true);
+    if (item.id === 'volunteer') openForm();
+  };
+
+  const handleEventInterest = () => {
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', text: UPCOMING_EVENT.interested },
+      { role: 'bot', text: UPCOMING_EVENT.details },
+    ]);
+    openForm('play_for_a_purpose');
+  };
+
+  /* Typed or example questions: answered only from approved text, otherwise the fallback */
+  const ask = (question: string | Record<Lang, string>) => {
+    const text = typeof question === 'string' ? question : question[lang];
+    const medical = isMedicalQuestion(text);
+    const topic = medical ? null : matchSiteTopic(text, eventUpcoming);
+    const menuItem = SITE_MENU.find((item) => item.id === topic);
+    const reply = medical
+      ? SITE_TEXT.medical
+      : topic === 'event'
+        ? UPCOMING_EVENT.details
+        : topic === 'greeting'
+          ? SITE_TEXT.welcome
+          : (menuItem?.body ?? SITE_TEXT.fallback);
+    setMessages((prev) => [...prev, { role: 'user', text: question }, { role: 'bot', text: reply }]);
+    if (topic === 'volunteer') openForm();
   };
 
   const handleFormSuccess = () => {
@@ -82,8 +140,7 @@ export default function SiteBot() {
     e.preventDefault();
     const question = input.trim();
     if (!question) return;
-    const reply = isMedicalQuestion(question) ? SITE_TEXT.medical : SITE_TEXT.fallback;
-    setMessages((prev) => [...prev, { role: 'user', text: question }, { role: 'bot', text: reply }]);
+    ask(question);
     setInput('');
   };
 
@@ -96,7 +153,7 @@ export default function SiteBot() {
             <img src="/pediplace-logo.png" alt="PediPlace" className="h-10 w-auto" />
             <span className="hidden sm:inline text-sm font-semibold text-gray-500 truncate">{SITE_TEXT.subtitle[lang]}</span>
           </div>
-          {/* Hidden until Angelica approves the Spanish text (SPANISH_ENABLED) */}
+          {/* English / Español toggle (SPANISH_ENABLED in siteContent.ts) */}
           {SPANISH_ENABLED && (
             <div className="flex items-center bg-gray-100 rounded-xl p-0.5 border border-gray-200 flex-shrink-0">
               {LANGS.map(({ id, short, label }) => (
@@ -147,6 +204,51 @@ export default function SiteBot() {
             </div>
           </div>
 
+          {/* Upcoming event (Approved §2.3): hides itself after the event day */}
+          {eventUpcoming && !eventHidden && (
+            <div className="flex items-center gap-3 px-5 py-3 bg-gradient-to-r from-pedi-orange-50 to-amber-50 border-b border-pedi-orange-100">
+              <div className="relative flex-shrink-0 w-10 h-10" aria-hidden="true">
+                {CONFETTI.map((piece) => (
+                  <span
+                    key={piece.color}
+                    className={`absolute left-1/2 top-1/2 -ml-1 -mt-1 w-2 h-2 rounded-sm opacity-0 motion-safe:animate-confetti ${piece.color}`}
+                    style={{ '--dx': piece.dx, '--dy': piece.dy } as CSSProperties}
+                  />
+                ))}
+                <div className="relative w-10 h-10 rounded-full bg-white border border-pedi-orange-200 shadow-sm flex items-center justify-center">
+                  <PartyPopper className="w-5 h-5 text-pedi-orange-500 motion-safe:animate-wiggle" />
+                </div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-pedi-orange-700 bg-pedi-orange-100 px-2 py-0.5 rounded-full">
+                  {UPCOMING_EVENT.badge[lang]}
+                </span>
+                <p className="text-sm font-bold text-gray-900 mt-1">
+                  {UPCOMING_EVENT.name[lang]} · {UPCOMING_EVENT.date[lang]}
+                </p>
+                <p className="text-xs text-gray-600">{UPCOMING_EVENT.deadline[lang]}</p>
+              </div>
+              {!formOpen && (
+                <button
+                  type="button"
+                  onClick={handleEventInterest}
+                  className="flex-shrink-0 text-xs font-semibold bg-pedi-orange-500 hover:bg-pedi-orange-600 text-white px-3 py-2 rounded-lg shadow-sm transition-colors"
+                >
+                  {UPCOMING_EVENT.interested[lang]}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setEventHidden(true)}
+                title={UPCOMING_EVENT.dismiss[lang]}
+                aria-label={UPCOMING_EVENT.dismiss[lang]}
+                className="flex-shrink-0 text-gray-400 hover:text-gray-600 p-1 rounded-md hover:bg-white/60"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           {/* Messages */}
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
             <div className="space-y-4" role="log" aria-live="polite">
@@ -173,8 +275,41 @@ export default function SiteBot() {
                 </div>
               ))}
             </div>
+            {/* Example questions, until the visitor asks something */}
+            {messages.length === 1 && !formOpen && (
+              <div className="pl-9">
+                <p className="text-[11px] font-semibold text-gray-500 mb-2">{TRY_ASKING[lang]}</p>
+                <div className="flex flex-wrap gap-2">
+                  {EXAMPLE_QUESTIONS.filter((q) => eventUpcoming || !q.en.includes('Play for a Purpose'))
+                    .slice(0, allExamples ? undefined : EXAMPLES_SHOWN)
+                    .map((q) => (
+                    <button
+                      key={q.en}
+                      type="button"
+                      onClick={() => ask(q)}
+                      className="text-xs bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 px-3 py-1.5 rounded-full transition-colors"
+                    >
+                      {q[lang]}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setAllExamples(!allExamples)}
+                    aria-expanded={allExamples}
+                    className="text-xs font-semibold text-gray-500 hover:text-blue-700 px-2 py-1.5 underline underline-offset-2"
+                  >
+                    {(allExamples ? FEWER_QUESTIONS : MORE_QUESTIONS)[lang]}
+                  </button>
+                </div>
+              </div>
+            )}
             {formOpen && (
-              <InquiryForm lang={lang} onSuccess={handleFormSuccess} onCancel={() => setFormOpen(false)} />
+              <InquiryForm
+                lang={lang}
+                initialInterest={formInterest}
+                onSuccess={handleFormSuccess}
+                onCancel={() => setFormOpen(false)}
+              />
             )}
           </div>
 

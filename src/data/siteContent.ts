@@ -12,10 +12,9 @@ import type { Lang } from '../utils/translations';
  * in docs/approved-content.md.
  */
 
-// Kate: "Do not publish unreviewed machine translations." The Spanish below is a
-// draft for Angelica. Keep this false until she approves it.
-// TODO: set to true after Angelica approves the Spanish text
-export const SPANISH_ENABLED = false;
+// Kate asked for Angelica to review the Spanish. Ranjani turned the toggle on (Dec 2026)
+// ahead of that review; lines marked "TODO: Angelica to review Spanish" are still unreviewed.
+export const SPANISH_ENABLED = true;
 
 export type SiteMenuId = 'learn' | 'donate' | 'volunteer' | 'contact';
 
@@ -226,3 +225,80 @@ export const SITE_TEXT = {
     es: 'El texto es demasiado largo.', // TODO: Angelica to review Spanish
   },
 } satisfies Record<string, Record<Lang, string>>;
+
+/*
+ * Play for a Purpose (Approved §2.3): date-specific, so it is a banner that hides itself
+ * after the event day, not a permanent menu option. Update or remove it for the next event.
+ */
+export const UPCOMING_EVENT = {
+  lastDay: '2027-04-11', // hidden from the day after
+  badge: {
+    en: 'Upcoming event', // TODO: Kate to confirm
+    es: 'Próximo evento', // TODO: Angelica to review Spanish
+  },
+  name: {
+    en: 'Play for a Purpose',
+    es: 'Play for a Purpose',
+  },
+  date: {
+    en: 'April 11, 2027', // Approved §2.3
+    es: '11 de abril de 2027', // TODO: Angelica to review Spanish
+  },
+  deadline: {
+    en: 'Volunteer requests due March 12, 2027', // Approved §2.3 (deadline)
+    es: 'Solicitudes de voluntarios hasta el 12 de marzo de 2027', // TODO: Angelica to review Spanish
+  },
+  details: {
+    en: 'Play for a Purpose is on April 11, 2027. Interested volunteers must submit requests by March 12, 2027, to Shari Markey (Shari.Markey@pediplace.org) or Angelica Olvera (Angelica.Olvera@pediplace.org).', // Approved §2.3
+    es: 'Play for a Purpose es el 11 de abril de 2027. Los voluntarios interesados deben enviar sus solicitudes a más tardar el 12 de marzo de 2027 a Shari Markey (Shari.Markey@pediplace.org) o Angelica Olvera (Angelica.Olvera@pediplace.org).', // TODO: Angelica to review Spanish
+  },
+  interested: {
+    en: "I'm interested", // TODO: Kate to confirm
+    es: 'Me interesa', // TODO: Angelica to review Spanish
+  },
+  dismiss: {
+    en: 'Hide event', // TODO: Kate to confirm
+    es: 'Ocultar evento', // TODO: Angelica to review Spanish
+  },
+} satisfies { lastDay: string } & Record<string, Record<Lang, string> | string>;
+
+/* True until the end of the event day (visitor's local time) */
+export function isEventUpcoming(today = new Date()): boolean {
+  return today < new Date(`${UPCOMING_EVENT.lastDay}T23:59:59`);
+}
+
+/*
+ * Example questions shown under the welcome message. Each one is answered from the
+ * approved text above (see src/utils/siteQuestions.ts); never add one that isn't.
+ * The first EXAMPLES_SHOWN appear at once; the rest behind "More questions".
+ */
+export const EXAMPLE_QUESTIONS: Record<Lang, string>[] = [
+  { en: 'What is PediPlace?', es: '¿Qué es PediPlace?' },
+  { en: 'How can I donate?', es: '¿Cómo puedo donar?' },
+  { en: 'How can I volunteer?', es: '¿Cómo puedo ser voluntario?' },
+  { en: 'When is Play for a Purpose?', es: '¿Cuándo es Play for a Purpose?' },
+  { en: 'What are your hours?', es: '¿Cuál es su horario?' },
+  { en: 'Where are you located?', es: '¿Dónde están ubicados?' },
+  { en: 'Can I donate items?', es: '¿Puedo donar artículos?' },
+  { en: 'What is your phone number?', es: '¿Cuál es su número de teléfono?' },
+  { en: 'Do I need an appointment to visit?', es: '¿Necesito una cita para visitar?' },
+  { en: 'Can students get clinical hours?', es: '¿Los estudiantes pueden obtener horas clínicas?' },
+  { en: 'How do I contact PediPlace?', es: '¿Cómo me comunico con PediPlace?' },
+  { en: 'Do you have a website?', es: '¿Tienen un sitio web?' },
+];
+export const EXAMPLES_SHOWN = 6;
+
+export const MORE_QUESTIONS: Record<Lang, string> = {
+  en: 'More questions', // TODO: Kate to confirm
+  es: 'Más preguntas', // TODO: Angelica to review Spanish
+};
+
+export const FEWER_QUESTIONS: Record<Lang, string> = {
+  en: 'Show fewer', // TODO: Kate to confirm
+  es: 'Mostrar menos', // TODO: Angelica to review Spanish
+};
+
+export const TRY_ASKING: Record<Lang, string> = {
+  en: 'Try asking:', // TODO: Kate to confirm
+  es: 'Pruebe a preguntar:', // TODO: Angelica to review Spanish
+};
