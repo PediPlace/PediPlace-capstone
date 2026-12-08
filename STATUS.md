@@ -25,6 +25,9 @@ Update this file at the end of every change. Last updated: 2026-12-06.
       typed questions answered from the approved text by keyword, with example questions
       under the welcome message. Insurance, eligibility and price questions still get the
       "contact PediPlace" fallback.
+- [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Spring fundraiser or Play for a
+      Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica.
+      Kate to confirm the new wording.
 - [x] Supabase project created and set up: `0001_init.sql` run (old draft tables removed first),
       sign-ups off, first admin created, Netlify has the URL, publishable key and secret key.
 - [x] Real staff login with Supabase on the live site, plus change password in Settings (PR #4).

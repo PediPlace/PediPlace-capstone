@@ -56,10 +56,11 @@ export const SITE_MENU: SiteMenuItem[] = [
       es: 'Voluntariado y donaciones en especie', // TODO: Angelica to review Spanish
     },
     body: {
-      // TODO: Kate to confirm wording (assembled from approved facts in §2.3)
-      // Play for a Purpose is date-specific: update or remove after March 12 / April 11, 2027.
-      en: 'Our current volunteer needs are mainly in-kind donations and help with our Spring fundraiser. PediPlace does not currently have regular volunteer opportunities inside the clinic.\n\nPlay for a Purpose is on April 11, 2027. Interested volunteers must submit requests by March 12, 2027, to Shari Markey (Shari.Markey@pediplace.org) or Angelica Olvera (Angelica.Olvera@pediplace.org).\n\nNP, MA, and PA students seeking clinical hours may contact Cassandra Singleton, Director of Clinical Operations, at Cassandra.singleton@pediplace.org.\n\nAll items donated to PediPlace must be new.',
-      es: 'Nuestras necesidades actuales de voluntariado son principalmente donaciones en especie y ayuda con nuestra recaudación de fondos de primavera. PediPlace no tiene actualmente oportunidades regulares de voluntariado dentro de la clínica.\n\nPlay for a Purpose es el 11 de abril de 2027. Los voluntarios interesados deben enviar sus solicitudes a más tardar el 12 de marzo de 2027 a Shari Markey (Shari.Markey@pediplace.org) o Angelica Olvera (Angelica.Olvera@pediplace.org).\n\nLos estudiantes de NP, MA y PA que buscan horas clínicas pueden comunicarse con Cassandra Singleton, Directora de Operaciones Clínicas, en Cassandra.singleton@pediplace.org.\n\nTodos los artículos donados a PediPlace deben ser nuevos.', // TODO: Angelica to review Spanish
+      // Shortened by Ranjani (Dec 2026) from approved facts in §2.3: no Spring fundraiser or
+      // Play for a Purpose dates here (the event has its own banner). TODO: Kate to confirm.
+      // "All items ... must be new" stays: Kate asked for it to be shown before the form.
+      en: 'Our current volunteer needs are mainly in-kind donations. PediPlace does not currently have regular volunteer opportunities inside the clinic.\n\nTo get involved, please contact Shari Markey (Shari.Markey@pediplace.org) or Angelica Olvera (Angelica.Olvera@pediplace.org).\n\nNP, MA, and PA students seeking clinical hours may contact Cassandra Singleton, Director of Clinical Operations, at Cassandra.singleton@pediplace.org.\n\nAll items donated to PediPlace must be new.',
+      es: 'Nuestras necesidades actuales de voluntariado son principalmente donaciones en especie. PediPlace no tiene actualmente oportunidades regulares de voluntariado dentro de la clínica.\n\nPara participar, comuníquese con Shari Markey (Shari.Markey@pediplace.org) o Angelica Olvera (Angelica.Olvera@pediplace.org).\n\nLos estudiantes de NP, MA y PA que buscan horas clínicas pueden comunicarse con Cassandra Singleton, Directora de Operaciones Clínicas, en Cassandra.singleton@pediplace.org.\n\nTodos los artículos donados a PediPlace deben ser nuevos.', // TODO: Angelica to review Spanish
     },
   },
   {
