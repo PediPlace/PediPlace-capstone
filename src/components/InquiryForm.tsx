@@ -43,10 +43,11 @@ const TEXT_FIELDS: {
   { name: 'organization', label: SITE_TEXT.formOrganization, type: 'text', autoComplete: 'organization', required: false },
 ];
 
+/* Play for a Purpose is no longer offered here (Ranjani, Dec 2026). The database still accepts it,
+   so older inquiries with that interest still show correctly in the staff app. */
 const INTEREST_TYPES: { id: InquiryInterestType; label: Record<Lang, string> }[] = [
   { id: 'volunteering', label: SITE_TEXT.formInterestVolunteering },
   { id: 'in_kind', label: SITE_TEXT.formInterestInKind },
-  { id: 'play_for_a_purpose', label: SITE_TEXT.formInterestPlayForAPurpose },
   { id: 'clinical', label: SITE_TEXT.formInterestClinical },
   { id: 'other', label: SITE_TEXT.formInterestOther },
 ];

@@ -25,6 +25,17 @@ Update this file at the end of every change. Last updated: 2026-12-06.
       typed questions answered from the approved text by keyword, with example questions
       under the welcome message. Insurance, eligibility and price questions still get the
       "contact PediPlace" fallback.
+- [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Play for a
+      Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica
+      for getting involved and the latest fundraiser.
+- [x] Interest form: "Play for a Purpose" removed from the interest-type choices (Ranjani, Dec 2026).
+      The banner's "I'm interested" now opens the form with nothing pre-selected. Older inquiries
+      with that interest still show normally in the staff app.
+      Kate to confirm the new wording.
+- [x] Outreach: approved emails can now be deleted (Delete button, with a confirmation) so the
+      list doesn't keep growing. The author can delete their own; Shari and Angelica can delete
+      any. Approved emails still can't be edited. **Needs `0004_delete_approved_drafts.sql` run
+      in Supabase**, or the Delete button shows an error.
 - [x] Supabase project created and set up: `0001_init.sql` run (old draft tables removed first),
       sign-ups off, first admin created, Netlify has the URL, publishable key and secret key.
 - [x] Real staff login with Supabase on the live site, plus change password in Settings (PR #4).
