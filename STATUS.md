@@ -25,8 +25,9 @@ Update this file at the end of every change. Last updated: 2026-12-06.
       typed questions answered from the approved text by keyword, with example questions
       under the welcome message. Insurance, eligibility and price questions still get the
       "contact PediPlace" fallback.
-- [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Spring fundraiser or Play for a
-      Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica.
+- [x] Volunteer & In-Kind answer shortened (Ranjani, Dec 2026): no Play for a
+      Purpose dates (the event banner covers those); visitors are pointed to Shari or Angelica
+      for getting involved and the latest fundraiser.
       Kate to confirm the new wording.
 - [x] Outreach: approved emails can now be deleted (Delete button, with a confirmation) so the
       list doesn't keep growing. The author can delete their own; Shari and Angelica can delete
